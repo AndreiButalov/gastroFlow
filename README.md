@@ -99,7 +99,7 @@ php -m
 Repository klonen:
 
 ```powershell
-git clone <GITHUB-REPOSITORY-URL> gastroFlow
+git clone https://github.com/AndreiButalov/gastroFlow.git gastroFlow
 ```
 
 In das Projektverzeichnis wechseln:
