@@ -182,40 +182,6 @@ Composer-Abhängigkeiten installieren:
 composer install
 ```
 
-## 3.4 Datenbank konfigurieren
-
-Im Backend-Verzeichnis die Datei `.env.local` erstellen.
-
-Inhalt:
-
-```dotenv
-DATABASE_URL="postgresql://gastroflow:gastroflow_dev_password@127.0.0.1:5433/gastroflow?serverVersion=17&charset=utf8"
-```
-
-**Hinweis:** Das Passwort muss mit dem tatsächlich gesetzten PostgreSQL-Passwort übereinstimmen.
-
-Die Datei `.env.local` enthält lokale Zugangsdaten und darf nicht ins Git-Repository hochgeladen werden.
-
-## 3.5 Datenbank erstellen
-
-Datenbankverbindung testen:
-
-```powershell
-php bin/console dbal:run-sql "SELECT current_database(), current_user;"
-```
-
-Datenbank erstellen, falls sie noch nicht existiert:
-
-```powershell
-php bin/console doctrine:database:create --if-not-exists
-```
-
-Datenbankmigrationen ausführen:
-
-```powershell
-php bin/console doctrine:migrations:migrate
-```
-
 ## 3.6 Backend starten
 
 Symfony-Entwicklungsserver starten:
@@ -582,34 +548,6 @@ Für den Produktivbetrieb müssen Zugangsdaten über sichere Umgebungsvariablen 
 
 ---
 
-# 11. Wichtige Entwicklerbefehle
-
-### Symfony
-
-```powershell
-php bin/console about
-```
-
-```powershell
-php bin/console cache:clear
-```
-
-```powershell
-php bin/console make:entity
-```
-
-```powershell
-php bin/console make:migration
-```
-
-```powershell
-php bin/console doctrine:migrations:migrate
-```
-
-```powershell
-php bin/console dbal:run-sql "SELECT * FROM station;"
-```
-
 ### Vue
 
 ```powershell
@@ -639,37 +577,3 @@ docker compose ps
 ```
 
 **Achtung:** `docker compose down -v` löscht zusätzlich die Datenbank-Volumes und damit die darin gespeicherten Daten. Diesen Befehl nicht verwenden, wenn die Daten erhalten bleiben sollen.
-
----
-
-# 12. Projektstatus
-
-GastroFlow wird schrittweise entwickelt.
-
-Bereits eingerichtet:
-
-- Symfony 7.4 LTS
-- PostgreSQL 17 mit Docker
-- Doctrine ORM
-- Datenbankverbindung
-- User-Entity
-- Station-Entity
-- Erste Datenbankmigrationen
-
-Als Nächstes geplant:
-
-- RestaurantTable-Entity
-- Category-Entity
-- Dish-Entity
-- Order-Entity
-- OrderItem-Entity
-- Authentifizierung und Rollenverwaltung
-- REST API
-- Vue Waiter-Frontend
-- Vue Station-Frontend
-- Mercure-Echtzeitkommunikation
-- fiskaly-Integration
-
----
-
-**GastroFlow – Restaurant Management & Ordering System**
