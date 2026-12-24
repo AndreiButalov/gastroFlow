@@ -1,0 +1,21 @@
+services:
+  database:
+    image: postgres:17-alpine
+    container_name: gastroflow-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gastroflow
+      POSTGRES_USER: gastroflow
+      POSTGRES_PASSWORD: gastroflow_dev_password
+    ports:
+    - "5433:5432"
+    volumes:
+      - gastroflow_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gastroflow -d gastroflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  gastroflow_postgres_data:
