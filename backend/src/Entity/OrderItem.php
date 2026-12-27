@@ -15,13 +15,13 @@ class OrderItem
     private ?int $id = null;
 
     #[ORM\Column]
-    private ?int $quantity = null;
+    private int $quantity = 1;
 
-    #[ORM\Column]
-    private ?int $unitPrice = null;
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    private ?string $unitPrice = null;
 
     #[ORM\Column(length: 30)]
-    private ?string $status = null;
+    private string $status = 'pending';
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $note = null;
@@ -41,36 +41,45 @@ class OrderItem
     #[ORM\JoinColumn(nullable: false)]
     private ?Station $station = null;
 
+    public function __construct()
+    {
+        $this->createdAt = new \DateTimeImmutable();
+    }
+
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getQuantity(): ?int
+    public function getQuantity(): int
     {
         return $this->quantity;
     }
 
     public function setQuantity(int $quantity): static
     {
+        if ($quantity < 1) {
+            throw new \InvalidArgumentException('Quantity must be at least 1.');
+        }
+
         $this->quantity = $quantity;
 
         return $this;
     }
 
-    public function getUnitPrice(): ?int
+    public function getUnitPrice(): ?string
     {
         return $this->unitPrice;
     }
 
-    public function setUnitPrice(int $unitPrice): static
+    public function setUnitPrice(string $unitPrice): static
     {
         $this->unitPrice = $unitPrice;
 
         return $this;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): string
     {
         return $this->status;
     }
@@ -111,7 +120,7 @@ class OrderItem
         return $this->restaurantOrder;
     }
 
-    public function setRestaurantOrder(?Order $restaurantOrder): static
+    public function setRestaurantOrder(Order $restaurantOrder): static
     {
         $this->restaurantOrder = $restaurantOrder;
 
@@ -123,7 +132,7 @@ class OrderItem
         return $this->product;
     }
 
-    public function setProduct(?Product $product): static
+    public function setProduct(Product $product): static
     {
         $this->product = $product;
 
@@ -135,7 +144,7 @@ class OrderItem
         return $this->station;
     }
 
-    public function setStation(?Station $station): static
+    public function setStation(Station $station): static
     {
         $this->station = $station;
 

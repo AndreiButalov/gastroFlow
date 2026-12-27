@@ -46,6 +46,8 @@ class Order
     public function __construct()
     {
         $this->orderItems = new ArrayCollection();
+        $this->createdAt = new \DateTimeImmutable();
+        $this->status = 'open';
     }
 
     public function getId(): ?int
@@ -106,7 +108,7 @@ class Order
         return $this->restaurantTable;
     }
 
-    public function setRestaurantTable(?RestaurantTable $restaurantTable): static
+    public function setRestaurantTable(RestaurantTable $restaurantTable): static
     {
         $this->restaurantTable = $restaurantTable;
 
@@ -118,7 +120,7 @@ class Order
         return $this->waiter;
     }
 
-    public function setWaiter(?User $waiter): static
+    public function setWaiter(User $waiter): static
     {
         $this->waiter = $waiter;
 
@@ -138,18 +140,6 @@ class Order
         if (!$this->orderItems->contains($orderItem)) {
             $this->orderItems->add($orderItem);
             $orderItem->setRestaurantOrder($this);
-        }
-
-        return $this;
-    }
-
-    public function removeOrderItem(OrderItem $orderItem): static
-    {
-        if ($this->orderItems->removeElement($orderItem)) {
-            // set the owning side to null (unless already changed)
-            if ($orderItem->getRestaurantOrder() === $this) {
-                $orderItem->setRestaurantOrder(null);
-            }
         }
 
         return $this;

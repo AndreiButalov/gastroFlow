@@ -16,28 +16,64 @@ class ProductRepository extends ServiceEntityRepository
         parent::__construct($registry, Product::class);
     }
 
-//    /**
-//     * @return Product[] Returns an array of Product objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('p')
-//            ->andWhere('p.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('p.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * Findet alle verfügbaren Produkte.
+     *
+     * @return Product[]
+     */
+    public function findAvailableOrdered(): array
+    {
+        return $this->createQueryBuilder('p')
+            ->innerJoin('p.category', 'c')
+            ->addSelect('c')
+            ->andWhere('p.isAvailable = :available')
+            ->andWhere('c.isActive = :active')
+            ->setParameter('available', true)
+            ->setParameter('active', true)
+            ->orderBy('c.sortOrder', 'ASC')
+            ->addOrderBy('p.sortOrder', 'ASC')
+            ->addOrderBy('p.name', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 
-//    public function findOneBySomeField($value): ?Product
-//    {
-//        return $this->createQueryBuilder('p')
-//            ->andWhere('p.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+    /**
+     * Findet verfügbare Produkte einer bestimmten Kategorie.
+     *
+     * @return Product[]
+     */
+    public function findAvailableByCategory(int $categoryId): array
+    {
+        return $this->createQueryBuilder('p')
+            ->innerJoin('p.category', 'c')
+            ->addSelect('c')
+            ->andWhere('c.id = :categoryId')
+            ->andWhere('p.isAvailable = :available')
+            ->andWhere('c.isActive = :active')
+            ->setParameter('categoryId', $categoryId)
+            ->setParameter('available', true)
+            ->setParameter('active', true)
+            ->orderBy('p.sortOrder', 'ASC')
+            ->addOrderBy('p.name', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Findet ein einzelnes verfügbares Produkt anhand seiner ID.
+     */
+    public function findAvailableById(int $id): ?Product
+    {
+        return $this->createQueryBuilder('p')
+            ->innerJoin('p.category', 'c')
+            ->addSelect('c')
+            ->andWhere('p.id = :id')
+            ->andWhere('p.isAvailable = :available')
+            ->andWhere('c.isActive = :active')
+            ->setParameter('id', $id)
+            ->setParameter('available', true)
+            ->setParameter('active', true)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
 }

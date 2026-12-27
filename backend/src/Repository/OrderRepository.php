@@ -16,28 +16,73 @@ class OrderRepository extends ServiceEntityRepository
         parent::__construct($registry, Order::class);
     }
 
-//    /**
-//     * @return Order[] Returns an array of Order objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('o')
-//            ->andWhere('o.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('o.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * Findet alle offenen Bestellungen.
+     *
+     * @return Order[]
+     */
+    public function findOpenOrders(): array
+    {
+        return $this->createQueryBuilder('o')
+            ->leftJoin('o.restaurantTable', 't')
+            ->addSelect('t')
+            ->leftJoin('o.waiter', 'w')
+            ->addSelect('w')
+            ->leftJoin('o.orderItems', 'oi')
+            ->addSelect('oi')
+            ->leftJoin('oi.product', 'p')
+            ->addSelect('p')
+            ->leftJoin('oi.station', 's')
+            ->addSelect('s')
+            ->andWhere('o.status = :status')
+            ->setParameter('status', 'open')
+            ->orderBy('o.createdAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 
-//    public function findOneBySomeField($value): ?Order
-//    {
-//        return $this->createQueryBuilder('o')
-//            ->andWhere('o.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+    /**
+     * Findet alle offenen Bestellungen eines Tisches.
+     *
+     * @return Order[]
+     */
+    public function findOpenOrdersByTable(int $tableId): array
+    {
+        return $this->createQueryBuilder('o')
+            ->leftJoin('o.orderItems', 'oi')
+            ->addSelect('oi')
+            ->leftJoin('oi.product', 'p')
+            ->addSelect('p')
+            ->leftJoin('oi.station', 's')
+            ->addSelect('s')
+            ->andWhere('o.restaurantTable = :tableId')
+            ->andWhere('o.status = :status')
+            ->setParameter('tableId', $tableId)
+            ->setParameter('status', 'open')
+            ->orderBy('o.createdAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Findet eine Bestellung inklusive ihrer Positionen.
+     */
+    public function findWithItems(int $id): ?Order
+    {
+        return $this->createQueryBuilder('o')
+            ->leftJoin('o.restaurantTable', 't')
+            ->addSelect('t')
+            ->leftJoin('o.waiter', 'w')
+            ->addSelect('w')
+            ->leftJoin('o.orderItems', 'oi')
+            ->addSelect('oi')
+            ->leftJoin('oi.product', 'p')
+            ->addSelect('p')
+            ->leftJoin('oi.station', 's')
+            ->addSelect('s')
+            ->andWhere('o.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
 }
