@@ -60,7 +60,6 @@ Vor der Installation müssen folgende Programme vorhanden sein:
 | Docker Desktop | Aktuelle Version |
 | Docker Compose | Aktuelle Version |
 | Git | Aktuelle Version |
-| Visual Studio Code | Empfohlen |
 
 ## PHP-Erweiterungen
 
