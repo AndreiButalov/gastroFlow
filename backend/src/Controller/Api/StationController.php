@@ -65,11 +65,7 @@ class StationController extends AbstractController
     /**
      * Starts preparing an order item.
      */
-    #[Route(
-        '/{stationId}/items/{itemId}/start',
-        name: 'start_item',
-        methods: ['PATCH']
-    )]
+    #[Route('/{stationId}/items/{itemId}/start', name: 'start_item', methods: ['PATCH'])]
     public function startItem(
         int $stationId,
         int $itemId,
@@ -99,11 +95,7 @@ class StationController extends AbstractController
     /**
      * Marks an order item as ready.
      */
-    #[Route(
-        '/{stationId}/items/{itemId}/ready',
-        name: 'ready_item',
-        methods: ['PATCH']
-    )]
+    #[Route('/{stationId}/items/{itemId}/ready', name: 'ready_item', methods: ['PATCH'])]
     public function readyItem(
         int $stationId,
         int $itemId,
