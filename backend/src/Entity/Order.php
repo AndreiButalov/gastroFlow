@@ -50,91 +50,23 @@ class Order
         $this->status = 'open';
     }
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
-
-    public function getOrderNumber(): ?string
-    {
-        return $this->orderNumber;
-    }
-
-    public function setOrderNumber(string $orderNumber): static
-    {
-        $this->orderNumber = $orderNumber;
-
-        return $this;
-    }
-
-    public function getStatus(): ?string
-    {
-        return $this->status;
-    }
-
-    public function setStatus(string $status): static
-    {
-        $this->status = $status;
-
-        return $this;
-    }
-
-    public function getCreatedAt(): ?\DateTimeImmutable
-    {
-        return $this->createdAt;
-    }
-
-    public function setCreatedAt(\DateTimeImmutable $createdAt): static
-    {
-        $this->createdAt = $createdAt;
-
-        return $this;
-    }
-
-    public function getNote(): ?string
-    {
-        return $this->note;
-    }
-
-    public function setNote(?string $note): static
-    {
-        $this->note = $note;
-
-        return $this;
-    }
-
-    public function getRestaurantTable(): ?RestaurantTable
-    {
-        return $this->restaurantTable;
-    }
-
-    public function setRestaurantTable(RestaurantTable $restaurantTable): static
-    {
-        $this->restaurantTable = $restaurantTable;
-
-        return $this;
-    }
-
-    public function getWaiter(): ?User
-    {
-        return $this->waiter;
-    }
-
-    public function setWaiter(User $waiter): static
-    {
-        $this->waiter = $waiter;
-
-        return $this;
-    }
-
+    public function getId(): ?int { return $this->id; }
+    public function getOrderNumber(): ?string { return $this->orderNumber; }
+    public function setOrderNumber(string $orderNumber): static { $this->orderNumber = $orderNumber; return $this; }
+    public function getStatus(): ?string { return $this->status; }
+    public function setStatus(string $status): static { $this->status = $status; return $this; }
+    public function getCreatedAt(): ?\DateTimeImmutable { return $this->createdAt; }
+    public function setCreatedAt(\DateTimeImmutable $createdAt): static { $this->createdAt = $createdAt; return $this; }
+    public function getNote(): ?string { return $this->note; }
+    public function setNote(?string $note): static { $this->note = $note; return $this; }
+    public function getRestaurantTable(): ?RestaurantTable { return $this->restaurantTable; }
+    public function setRestaurantTable(RestaurantTable $restaurantTable): static { $this->restaurantTable = $restaurantTable; return $this; }
+    public function getWaiter(): ?User { return $this->waiter; }
+    public function setWaiter(User $waiter): static { $this->waiter = $waiter; return $this; }
     /**
      * @return Collection<int, OrderItem>
      */
-    public function getOrderItems(): Collection
-    {
-        return $this->orderItems;
-    }
-
+    public function getOrderItems(): Collection { return $this->orderItems; }
     public function addOrderItem(OrderItem $orderItem): static
     {
         if (!$this->orderItems->contains($orderItem)) {

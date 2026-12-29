@@ -38,6 +38,10 @@ class Product
     #[ORM\JoinColumn(nullable: false)]
     private ?Category $category = null;
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Station $station = null;
+
     /**
      * @var Collection<int, OrderItem>
      */
@@ -134,6 +138,18 @@ class Product
     public function setCategory(Category $category): static
     {
         $this->category = $category;
+
+        return $this;
+    }
+
+    public function getStation(): ?Station
+    {
+        return $this->station;
+    }
+
+    public function setStation(Station $station): static
+    {
+        $this->station = $station;
 
         return $this;
     }
