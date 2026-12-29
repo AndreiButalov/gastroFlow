@@ -85,4 +85,35 @@ class OrderRepository extends ServiceEntityRepository
             ->getQuery()
             ->getOneOrNullResult();
     }
+
+    /**
+     * Findet alle Bestellungen inklusive ihrer Positionen.
+     *
+     * @return Order[]
+     */
+    public function findAllWithItems(?string $status = null): array
+    {
+        $queryBuilder = $this->createQueryBuilder('o')
+            ->leftJoin('o.restaurantTable', 't')
+            ->addSelect('t')
+            ->leftJoin('o.waiter', 'w')
+            ->addSelect('w')
+            ->leftJoin('o.orderItems', 'oi')
+            ->addSelect('oi')
+            ->leftJoin('oi.product', 'p')
+            ->addSelect('p')
+            ->leftJoin('oi.station', 's')
+            ->addSelect('s')
+            ->orderBy('o.createdAt', 'DESC');
+
+        if ($status !== null) {
+            $queryBuilder
+                ->andWhere('o.status = :status')
+                ->setParameter('status', $status);
+        }
+
+        return $queryBuilder
+            ->getQuery()
+            ->getResult();
+    }
 }

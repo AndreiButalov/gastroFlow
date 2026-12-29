@@ -29,6 +29,39 @@ class OrderController extends AbstractController
     }
 
     /**
+     * Returns all orders, optionally filtered by status.
+     */
+    #[Route('', name: 'index', methods: ['GET'])]
+    public function index(Request $request): JsonResponse
+    {
+        $status = $request->query->get('status');
+
+        if ($status !== null && !is_string($status)) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Invalid status parameter.',
+            ], Response::HTTP_BAD_REQUEST);
+        }
+
+        $status = $status !== null ? trim($status) : null;
+
+        if ($status === '') {
+            $status = null;
+        }
+
+        $orders = $this->orderRepository->findAllWithItems($status);
+
+        return $this->json([
+            'success' => true,
+            'count' => count($orders),
+            'orders' => array_map(
+                fn (Order $order): array => $this->serializeOrder($order),
+                $orders
+            ),
+        ]);
+}
+
+    /**
      * Creates a new order.
      */
     #[Route('', name: 'create', methods: ['POST'])]
