@@ -16,28 +16,18 @@ class RestaurantTableRepository extends ServiceEntityRepository
         parent::__construct($registry, RestaurantTable::class);
     }
 
-//    /**
-//     * @return RestaurantTable[] Returns an array of RestaurantTable objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('r')
-//            ->andWhere('r.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('r.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
-
-//    public function findOneBySomeField($value): ?RestaurantTable
-//    {
-//        return $this->createQueryBuilder('r')
-//            ->andWhere('r.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+    /**
+     * Findet alle aktiven Tische, sortiert nach Tischnummer.
+     *
+     * @return RestaurantTable[]
+     */
+    public function findActiveOrdered(): array
+    {
+        return $this->createQueryBuilder('t')
+            ->andWhere('t.isActive = :active')
+            ->setParameter('active', true)
+            ->orderBy('t.tableNumber', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 }

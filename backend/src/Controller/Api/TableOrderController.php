@@ -27,6 +27,80 @@ class TableOrderController extends AbstractController
     ) {
     }
 
+    #[Route('', name: 'index', methods: ['GET'])]
+    public function index(): JsonResponse
+    {
+        $tables = $this->tableRepository->findActiveOrdered();
+
+        $result = [];
+
+        foreach ($tables as $table) {
+            $result[] = [
+                'id' => $table->getId(),
+                'tableNumber' => $table->getTableNumber(),
+                'seats' => $table->getSeats(),
+                'isActive' => $table->isActive(),
+            ];
+        }
+
+        return $this->json([
+            'success' => true,
+            'count' => count($result),
+            'tables' => $result,
+        ]);
+    }
+
+
+    #[Route('/{tableNumber}/orders', name: 'orders', methods: ['GET'])]
+    public function getOrders(string $tableNumber): JsonResponse
+    {
+        $table = $this->tableRepository->findOneBy([
+            'tableNumber' => $tableNumber,
+        ]);
+
+        if ($table === null || !$table->isActive()) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Table not found or inactive.',
+            ], 404);
+        }
+
+        $orders = $this->orderRepository->findOpenOrdersByTable(
+            $table->getId()
+        );
+
+        $result = [];
+
+        foreach ($orders as $order) {
+            $result[] = [
+                'id' => $order->getId(),
+                'orderNumber' => $order->getOrderNumber(),
+                'status' => $order->getStatus(),
+                'createdAt' => $order->getCreatedAt()->format(
+                    \DateTimeInterface::ATOM
+                ),
+                'note' => $order->getNote(),
+                'items' => array_map(
+                    fn (OrderItem $item): array =>
+                        $this->serializeOrderItem($item),
+                    $order->getOrderItems()->toArray()
+                ),
+            ];
+        }
+
+        return $this->json([
+            'success' => true,
+            'table' => [
+                'id' => $table->getId(),
+                'tableNumber' => $table->getTableNumber(),
+                'seats' => $table->getSeats(),
+            ],
+            'count' => count($result),
+            'orders' => $result,
+        ]);
+    }
+
+
     #[Route('/{tableNumber}/add-items', name: 'add_items', methods: ['POST'])]
     public function addItems(
         string $tableNumber,
@@ -54,20 +128,14 @@ class TableOrderController extends AbstractController
         $quantity = $data['quantity'] ?? 1;
         $note = $data['note'] ?? null;
 
-        if (
-            !is_int($productId)
-            || $productId < 1
-        ) {
+        if (!is_int($productId) || $productId < 1) {
             return $this->json([
                 'success' => false,
                 'message' => 'A valid productId is required.',
             ], 400);
         }
 
-        if (
-            !is_int($quantity)
-            || $quantity < 1
-        ) {
+        if (!is_int($quantity) || $quantity < 1) {
             return $this->json([
                 'success' => false,
                 'message' => 'Quantity must be a positive integer.',
