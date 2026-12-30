@@ -1162,3 +1162,357 @@ a.sidebar-link:hover {
         font-size: 9px;
     }
 }
+
+/* =========================================
+   EMPLOYEE MANAGEMENT
+========================================= */
+
+.employees-page {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    flex-direction: column;
+    gap: 22px;
+    overflow-y: auto;
+    padding: 4px 8px 30px 0;
+}
+
+.employees-page .page-header {
+    margin-bottom: 0;
+}
+
+.primary-button {
+    display: inline-flex;
+    min-height: 44px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 18px;
+    border: 1px solid #7968df;
+    border-radius: 11px;
+    background: linear-gradient(110deg, #6856d9, #8068ef);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.primary-button:hover {
+    filter: brightness(1.15);
+    transform: translateY(-2px);
+}
+
+.primary-button span {
+    font-size: 20px;
+    line-height: 1;
+}
+
+/* STATISTICS */
+
+.employee-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.employee-stat-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px;
+    border: 1px solid #29344e;
+    border-radius: 15px;
+    background: #151d33;
+}
+
+.employee-stat-label {
+    color: #8994ab;
+    font-size: 12px;
+}
+
+.employee-stat-card strong {
+    color: #f4f4fb;
+    font-size: 29px;
+    line-height: 1.2;
+}
+
+.employee-stat-card strong.stat-active {
+    color: #6ee7b7;
+}
+
+.employee-stat-card strong.stat-inactive {
+    color: #fca5a5;
+}
+
+.employee-stat-description {
+    color: #68758e;
+    font-size: 11px;
+}
+
+/* EMPLOYEE TABLE */
+
+.employee-table-section {
+    min-width: 0;
+    border: 1px solid #29344e;
+    border-radius: 16px;
+    background: #151d33;
+}
+
+.employee-table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 20px 22px;
+    border-bottom: 1px solid #29344e;
+}
+
+.employee-table-header h2 {
+    margin: 0 0 7px;
+    color: #edf0f8;
+    font-size: 17px;
+}
+
+.employee-table-header p {
+    margin: 0;
+    color: #8994ab;
+    font-size: 12px;
+}
+
+.employee-search {
+    width: 240px;
+    max-width: 100%;
+    padding: 11px 14px;
+    border: 1px solid #35405a;
+    border-radius: 10px;
+    outline: none;
+    background: #0e162a;
+    color: #fff;
+    font-size: 12px;
+}
+
+.employee-search::placeholder {
+    color: #68758e;
+}
+
+.employee-search:focus {
+    border-color: #8b7cff;
+    box-shadow: 0 0 0 3px rgba(139, 124, 255, 0.12);
+}
+
+.employee-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.employee-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.employee-table th {
+    padding: 15px 20px;
+    background: #111a2e;
+    color: #75829c;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.employee-table td {
+    padding: 15px 20px;
+    border-top: 1px solid #252e45;
+    color: #b7c0d2;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.employee-table tbody tr {
+    transition: background 0.2s;
+}
+
+.employee-table tbody tr:hover {
+    background: #1b2540;
+}
+
+/* EMPLOYEE NAME */
+
+.employee-name {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.employee-name strong {
+    color: #edf0f8;
+    font-size: 12px;
+}
+
+.employee-avatar {
+    display: flex;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #51458d;
+    border-radius: 11px;
+    background: #302956;
+    color: #c4b5fd;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* ROLES */
+
+.employee-roles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.role-badge {
+    display: inline-flex;
+    padding: 5px 9px;
+    border: 1px solid #51458d;
+    border-radius: 7px;
+    background: rgba(139, 124, 255, 0.1);
+    color: #c4b5fd;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* STATUS */
+
+.employee-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.employee-status > span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.employee-status.active {
+    color: #6ee7b7;
+}
+
+.employee-status.active > span {
+    background: #34d399;
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.4);
+}
+
+.employee-status.inactive {
+    color: #fca5a5;
+}
+
+.employee-status.inactive > span {
+    background: #f87171;
+}
+
+.employee-action-button {
+    padding: 8px 12px;
+    border: 1px solid #35405a;
+    border-radius: 8px;
+    background: #202a42;
+    color: #aab4c8;
+    font-size: 11px;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.employee-empty {
+    padding: 35px !important;
+    color: #75829c !important;
+    text-align: center;
+}
+
+/* === EMPLOYEE RESPONSIVE === */
+
+@media (max-width: 900px) {
+    .employees-page {
+        gap: 16px;
+    }
+
+    .employee-stat-card {
+        padding: 15px;
+    }
+
+    .employee-table-header {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 700px) {
+    .employees-page {
+        gap: 13px;
+        padding-right: 2px;
+    }
+
+    .employees-page .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .primary-button {
+        width: 100%;
+    }
+
+    .employee-stats {
+        gap: 8px;
+    }
+
+    .employee-stat-card {
+        padding: 11px;
+    }
+
+    .employee-stat-label,
+    .employee-stat-description {
+        font-size: 9px;
+    }
+
+    .employee-stat-card strong {
+        font-size: 22px;
+    }
+
+    .employee-table-header {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .employee-search {
+        width: 100%;
+    }
+
+    .employee-table th,
+    .employee-table td {
+        padding: 12px;
+    }
+}
+
+@media (max-width: 400px) {
+    .employee-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .employee-stat-card {
+        gap: 5px;
+    }
+
+    .employee-stat-card strong {
+        font-size: 20px;
+    }
+}

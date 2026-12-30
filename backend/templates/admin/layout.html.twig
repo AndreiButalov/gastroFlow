@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
     {% block stylesheets %}{% endblock %}
 </head>
-<body class="admin-page">
 
+<body class="admin-page">
 <div class="admin-app">
+
     <header class="admin-navbar">
         <a href="{{ path('admin_dashboard') }}" class="admin-brand">
             <div class="admin-logo">G</div>
@@ -26,6 +27,7 @@
                 <div class="user-avatar">
                     {{ app.user.firstName|first|upper }}
                 </div>
+
                 <div class="user-info">
                     <strong>{{ app.user.firstName }} {{ app.user.lastName }}</strong>
                     <span>Administrator</span>
@@ -40,59 +42,59 @@
         <aside class="admin-sidebar" id="adminSidebar">
             <div class="sidebar-header">
                 <span class="sidebar-title">MENÜ</span>
-                <button class="sidebar-toggle" id="sidebarToggle"
-                        type="button" aria-label="Menü einklappen">
+                <button
+                    class="sidebar-toggle"
+                    id="sidebarToggle"
+                    type="button"
+                    aria-label="Menü einklappen"
+                >
                     <span>›</span>
                 </button>
             </div>
-
             <nav class="sidebar-navigation">
-                <a href="{{ path('admin_dashboard') }}"
-                   class="sidebar-link active">
+                {# DASHBOARD #}
+                <a href="{{ path('admin_dashboard') }}" class="sidebar-link {% if app.request.attributes.get('_route') == 'admin_dashboard' %}active{% endif %}">
                     <span class="sidebar-icon">⌂</span>
                     <span class="sidebar-label">Dashboard</span>
                 </a>
-
                 <div class="sidebar-section">VERWALTUNG</div>
-
-                <div class="sidebar-link disabled">
+                {# MITARBEITER #}
+                <a href="{{ path('admin_employees') }}" class="sidebar-link {% if app.request.attributes.get('_route') starts with 'admin_employees' %}active{% endif %}">
                     <span class="sidebar-icon">♙</span>
                     <span class="sidebar-label">Mitarbeiter</span>
-                    <span class="coming-soon">Bald</span>
-                </div>
-
+                </a>
+                {# PRODUKTE #}
                 <div class="sidebar-link disabled">
                     <span class="sidebar-icon">▤</span>
                     <span class="sidebar-label">Produkte</span>
                     <span class="coming-soon">Bald</span>
                 </div>
-
+                {# KATEGORIEN #}
                 <div class="sidebar-link disabled">
                     <span class="sidebar-icon">▦</span>
                     <span class="sidebar-label">Kategorien</span>
                     <span class="coming-soon">Bald</span>
                 </div>
-
+                {# TISCHE #}
                 <div class="sidebar-link disabled">
                     <span class="sidebar-icon">▣</span>
                     <span class="sidebar-label">Tische</span>
                     <span class="coming-soon">Bald</span>
                 </div>
-
+                {# STATIONEN #}
                 <div class="sidebar-link disabled">
                     <span class="sidebar-icon">⚙</span>
                     <span class="sidebar-label">Stationen</span>
                     <span class="coming-soon">Bald</span>
                 </div>
-
                 <div class="sidebar-section">RESTAURANT</div>
-
+                {# BESTELLUNGEN #}
                 <div class="sidebar-link disabled">
                     <span class="sidebar-icon">≡</span>
                     <span class="sidebar-label">Bestellungen</span>
                     <span class="coming-soon">Bald</span>
                 </div>
-
+                {# MONITORE #}
                 <div class="sidebar-link disabled">
                     <span class="sidebar-icon">▣</span>
                     <span class="sidebar-label">Monitore</span>
@@ -100,20 +102,19 @@
                 </div>
 
                 <div class="sidebar-section">SYSTEM</div>
-
+                {# EINSTELLUNGEN #}
                 <div class="sidebar-link disabled">
                     <span class="sidebar-icon">⚙</span>
                     <span class="sidebar-label">Einstellungen</span>
                     <span class="coming-soon">Bald</span>
                 </div>
-
+                {# TSE / FISKALY #}
                 <div class="sidebar-link disabled">
                     <span class="sidebar-icon">▤</span>
                     <span class="sidebar-label">TSE / Fiskaly</span>
                     <span class="coming-soon">Bald</span>
                 </div>
             </nav>
-
             <div class="sidebar-footer">
                 <span class="sidebar-version">GastroFlow</span>
                 <span class="sidebar-version-number">Version 1.0.0</span>
@@ -121,7 +122,6 @@
         </aside>
     </div>
 </div>
-
 <script src="{{ asset('js/admin.js') }}"></script>
 {% block javascripts %}{% endblock %}
 </body>

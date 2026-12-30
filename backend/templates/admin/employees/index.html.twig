@@ -1,0 +1,139 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Mitarbeiter{% endblock %}
+
+{% block body %}
+<div class="employees-page">
+
+    <div class="page-header">
+        <div>
+            <span class="page-eyebrow">VERWALTUNG</span>
+            <h1>Mitarbeiter</h1>
+            <p>Verwalte deine Mitarbeiter, Benutzerkonten und Zugriffsrechte.</p>
+        </div>
+        <a href="#" class="primary-button"><span>+</span>Mitarbeiter hinzufügen</a>
+    </div>
+
+    <section class="employee-stats">
+        <article class="employee-stat-card">
+            <span class="employee-stat-label">Gesamt</span>
+            <strong>{{ totalCount }}</strong>
+            <span class="employee-stat-description">Mitarbeiterkonten</span>
+        </article>
+
+        <article class="employee-stat-card">
+            <span class="employee-stat-label">Aktiv</span>
+            <strong class="stat-active">{{ activeCount }}</strong>
+            <span class="employee-stat-description">Aktive Konten</span>
+        </article>
+
+        <article class="employee-stat-card">
+            <span class="employee-stat-label">Inaktiv</span>
+            <strong class="stat-inactive">{{ inactiveCount }}</strong>
+            <span class="employee-stat-description">Deaktivierte Konten</span>
+        </article>
+    </section>
+
+    <section class="employee-table-section">
+        <div class="employee-table-header">
+            <div>
+                <h2>Alle Mitarbeiter</h2>
+                <p>Übersicht aller registrierten Benutzerkonten.</p>
+            </div>
+
+            <input
+                type="search"
+                id="employeeSearch"
+                class="employee-search"
+                placeholder="Mitarbeiter suchen..."
+            >
+        </div>
+
+        <div class="employee-table-wrapper">
+            <table class="employee-table">
+                <thead>
+                    <tr>
+                        <th>Mitarbeiter</th>
+                        <th>E-Mail</th>
+                        <th>Rolle</th>
+                        <th>Status</th>
+                        <th>Aktionen</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for employee in employees %}
+                        <tr class="employee-row">
+                            <td>
+                                <div class="employee-name">
+                                    <div class="employee-avatar">
+                                        {{ employee.firstName|first|upper }}{{ employee.lastName|first|upper }}
+                                    </div>
+                                    <strong>
+                                        {{ employee.firstName }} {{ employee.lastName }}
+                                    </strong>
+                                </div>
+                            </td>
+
+                            <td>{{ employee.email }}</td>
+
+                            <td>
+                                <div class="employee-roles">
+                                    {% for role in employee.roles %}
+                                        {% if role != 'ROLE_USER' %}
+                                            <span class="role-badge">
+                                                {% if role == 'ROLE_ADMIN' %}
+                                                    Administrator
+                                                {% elseif role == 'ROLE_WAITER' %}
+                                                    Kellner
+                                                {% elseif role == 'ROLE_KITCHEN' %}
+                                                    Küche
+                                                {% elseif role == 'ROLE_BAR' %}
+                                                    Bar
+                                                {% elseif role == 'ROLE_GRILL' %}
+                                                    Grill
+                                                {% else %}
+                                                    {{ role }}
+                                                {% endif %}
+                                            </span>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </td>
+
+                            <td>
+                                {% if employee.isActive %}
+                                    <span class="employee-status active">
+                                        <span></span> Aktiv
+                                    </span>
+                                {% else %}
+                                    <span class="employee-status inactive">
+                                        <span></span> Inaktiv
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <button
+                                    type="button"
+                                    class="employee-action-button"
+                                    disabled
+                                    title="Bearbeiten kommt als Nächstes"
+                                >
+                                    Bearbeiten
+                                </button>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="employee-empty">
+                                Noch keine Mitarbeiter vorhanden.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}
