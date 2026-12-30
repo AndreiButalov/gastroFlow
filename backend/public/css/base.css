@@ -81,8 +81,6 @@ body {
 /* =========================================
    GASTROFLOW CUSTOM SCROLLBARS
 ========================================= */
-
-/* Firefox */
 html,
 body,
 * {
@@ -90,7 +88,6 @@ body,
     scrollbar-color: #51458d #111a2e !important;
 }
 
-/* Chromium / Edge / Chrome */
 ::-webkit-scrollbar {
     display: block !important;
     width: 7px !important;
@@ -123,4 +120,3 @@ body,
     scrollbar-width: thin !important;
     scrollbar-color: #51458d #111a2e !important;
 }
-

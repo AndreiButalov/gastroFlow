@@ -1,0 +1,134 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/pages/products.css') }}">
+{% endblock %}
+
+{% block title %}Neues Produkt{% endblock %}
+
+{% block body %}
+<div class="products-page">
+
+    <div class="page-header">
+        <div>
+            <span class="page-eyebrow">PRODUKTVERWALTUNG</span>
+            <h1>Neues Produkt</h1>
+            <p>Lege eine neue Speise oder ein Getränk an.</p>
+        </div>
+        <a href="{{ path('admin_products') }}" class="btn btn-secondary">Zurück zur Übersicht</a>
+    </div>
+    <div class="product-content-card">
+        <div class="product-toolbar">
+            <div>
+                <h2>Produktinformationen</h2>
+                <p>Alle mit * markierten Felder sind Pflichtfelder.</p>
+            </div>
+        </div>
+        {% if errors is not empty %}
+            <div class="product-form-errors">
+                {% for error in errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" class="product-form">
+            <input
+                type="hidden"
+                name="_token"
+                value="{{ csrf_token('create_product') }}"
+            >
+            <div class="product-form-grid">
+                <div class="product-form-group product-form-full">
+                    <label for="name">Produktname *</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        value="{{ formData.name }}"
+                        placeholder="z. B. Pizza Margherita"
+                        maxlength="150"
+                        required
+                    >
+                </div>
+                <div class="product-form-group product-form-full">
+                    <label for="description">Beschreibung</label>
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="4"
+                        placeholder="Beschreibung des Produkts..."
+                    >{{ formData.description }}</textarea>
+                </div>
+                <div class="product-form-group">
+                    <label for="price">Preis (€) *</label>
+                    <input
+                        type="text"
+                        id="price"
+                        name="price"
+                        value="{{ formData.price }}"
+                        placeholder="z. B. 9,90"
+                        inputmode="decimal"
+                        required
+                    >
+                </div>
+                <div class="product-form-group">
+                    <label for="sortOrder">Sortierung</label>
+                    <input
+                        type="number"
+                        id="sortOrder"
+                        name="sortOrder"
+                        value="{{ formData.sortOrder }}"
+                        min="0"
+                        required
+                    >
+                </div>
+                <div class="product-form-group">
+                    <label for="category">Kategorie *</label>
+                    <select id="category" name="category" required>
+                        <option value="">Kategorie auswählen</option>
+
+                        {% for category in categories %}
+                            <option
+                                value="{{ category.id }}"
+                                {{ formData.category == category.id ? 'selected' : '' }}
+                            >
+                                {{ category.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="product-form-group">
+                    <label for="station">Station *</label>
+                    <select id="station" name="station" required>
+                        <option value="">Station auswählen</option>
+                        {% for station in stations %}
+                            <option
+                                value="{{ station.id }}"
+                                {{ formData.station == station.id ? 'selected' : '' }}
+                            >
+                                {{ station.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="product-form-group product-form-full">
+                    <label class="product-checkbox-label">
+                        <input
+                            type="checkbox"
+                            name="isAvailable"
+                            value="1"
+                            {{ formData.isAvailable ? 'checked' : '' }}
+                        >
+                        <span>Produkt ist verfügbar</span>
+                    </label>
+                </div>
+            </div>
+            <div class="product-form-actions">
+                <a href="{{ path('admin_products') }}" class="btn btn-secondary">Abbrechen</a>
+                <button type="submit" class="btn btn-primary">Produkt speichern</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
