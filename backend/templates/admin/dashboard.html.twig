@@ -1,18 +1,78 @@
-<!DOCTYPE html>
-<html lang="de">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard | GastroFlow</title>
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
-</head>
-<body>
-    <main style="padding: 40px;">
-        <h1>Gastro<span style="color: #a99aff;">Flow</span></h1>
-        <h2>Willkommen in der Administration!</h2>
-        <p>Die Admin-Oberfläche wird hier aufgebaut.</p>
+{% extends 'admin/layout.html.twig' %}
 
-        <a href="{{ path('admin_logout') }}">Abmelden</a>
-    </main>
-</body>
-</html>
+{% block title %}Dashboard{% endblock %}
+
+{% block body %}
+
+<div class="page-header">
+    <div>
+        <span class="page-eyebrow">ÜBERSICHT</span>
+        <h1>Dashboard</h1>
+        <p>Willkommen zurück, {{ app.user.firstName }}!</p>
+    </div>
+    <div class="page-date">{{ "now"|date("d.m.Y") }}</div>
+</div>
+
+<section class="welcome-card">
+    <div class="welcome-content">
+        <span class="welcome-label">GASTROFLOW ADMINISTRATION</span>
+        <h2>Dein Restaurant. Deine Kontrolle.</h2>
+        <p>Verwalte Mitarbeiter, Produkte, Tische und Bestellungen zentral an einem Ort.</p>
+    </div>
+    <div class="welcome-decoration">G</div>
+</section>
+
+<section class="dashboard-section">
+    <div class="section-heading">
+        <div>
+            <h2>Verwaltungsbereiche</h2>
+            <p>Die wichtigsten Funktionen deiner Restaurantverwaltung.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <article class="dashboard-card">
+            <div class="dashboard-card-icon purple">♙</div>
+            <h3>Mitarbeiter</h3>
+            <p>Benutzerkonten, Rollen und Zugänge verwalten.</p>
+            <span class="card-status">In Vorbereitung</span>
+        </article>
+
+        <article class="dashboard-card">
+            <div class="dashboard-card-icon blue">▤</div>
+            <h3>Produkte</h3>
+            <p>Speisen, Getränke, Preise und Verfügbarkeit verwalten.</p>
+            <span class="card-status">In Vorbereitung</span>
+        </article>
+
+        <article class="dashboard-card">
+            <div class="dashboard-card-icon violet">▦</div>
+            <h3>Kategorien</h3>
+            <p>Die Produktkategorien deines Restaurants organisieren.</p>
+            <span class="card-status">In Vorbereitung</span>
+        </article>
+
+        <article class="dashboard-card">
+            <div class="dashboard-card-icon cyan">▣</div>
+            <h3>Tische</h3>
+            <p>Tischplan, Sitzplätze und Tischverwaltung.</p>
+            <span class="card-status">In Vorbereitung</span>
+        </article>
+
+        <article class="dashboard-card">
+            <div class="dashboard-card-icon orange">⚙</div>
+            <h3>Stationen</h3>
+            <p>Küche, Bar und weitere Arbeitsstationen verwalten.</p>
+            <span class="card-status">In Vorbereitung</span>
+        </article>
+
+        <article class="dashboard-card">
+            <div class="dashboard-card-icon green">≡</div>
+            <h3>Bestellungen</h3>
+            <p>Aktuelle und abgeschlossene Bestellungen einsehen.</p>
+            <span class="card-status">In Vorbereitung</span>
+        </article>
+    </div>
+</section>
+
+{% endblock %}

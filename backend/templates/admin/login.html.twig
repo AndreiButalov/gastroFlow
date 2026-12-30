@@ -13,10 +13,7 @@
 
 <main class="login-container">
     <div class="login-brand">
-        <div class="login-logo">
-            <span>G</span>
-        </div>
-
+        <div class="login-logo"><span>G</span></div>
         <h1>Gastro<span>Flow</span></h1>
         <p>Restaurant Management System</p>
     </div>
@@ -28,9 +25,7 @@
         </div>
 
         {% if error %}
-            <div class="login-error">
-                E-Mail-Adresse oder Passwort ist falsch.
-            </div>
+            <div class="login-error">E-Mail-Adresse oder Passwort ist falsch.</div>
         {% endif %}
 
         <form action="{{ path('admin_login') }}" method="post">
@@ -66,16 +61,10 @@
                 value="{{ csrf_token('authenticate') }}"
             >
 
-            <button type="submit" class="login-button">
-                Anmelden
-            </button>
+            <button type="submit" class="login-button">Anmelden</button>
         </form>
     </section>
-
-    <p class="login-footer">
-        GastroFlow · Administration
-    </p>
+    <p class="login-footer">GastroFlow · Administration</p>
 </main>
-
 </body>
 </html>
