@@ -1,0 +1,90 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Kategorie bearbeiten{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/pages/categories.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="categories-page">
+
+    <div class="page-header">
+        <div>
+            <span class="page-eyebrow">KATEGORIEN</span>
+            <h1>Kategorie bearbeiten</h1>
+            <p>Bearbeite die Einstellungen von „{{ category.name }}“.</p>
+        </div>
+        <a href="{{ path('admin_categories') }}" class="btn btn-secondary">Zurück</a>
+    </div>
+    {% if errors is not empty %}
+        <div class="category-form-errors">
+            {% for error in errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+    <div class="category-form-card">
+        <form method="post" class="category-form">
+            <input
+                type="hidden"
+                name="_token"
+                value="{{ csrf_token('edit_category_' ~ category.id) }}"
+            >
+            <div class="category-form-grid">
+                <div class="category-form-group category-form-full">
+                    <label for="name">Kategoriename *</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        maxlength="100"
+                        value="{{ formData.name }}"
+                        required
+                    >
+                </div>
+                <div class="category-form-group category-form-full">
+                    <label for="description">Beschreibung</label>
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="4"
+                        placeholder="Optionale Beschreibung der Kategorie..."
+                    >{{ formData.description }}</textarea>
+                </div>
+                <div class="category-form-group">
+                    <label for="sortOrder">Sortierung</label>
+                    <input
+                        type="number"
+                        id="sortOrder"
+                        name="sortOrder"
+                        min="0"
+                        step="1"
+                        value="{{ formData.sortOrder }}"
+                        required
+                    >
+                    <small>Kleinere Werte werden weiter oben angezeigt.</small>
+                </div>
+                <div class="category-form-group category-form-status">
+                    <span class="category-form-label">Status</span>
+                    <label class="category-checkbox-label">
+                        <input
+                            type="checkbox"
+                            name="isActive"
+                            value="1"
+                            {% if formData.isActive %}checked{% endif %}
+                        >
+                        <span>Kategorie ist aktiv</span>
+                    </label>
+                </div>
+            </div>
+            <div class="category-form-actions">
+                <a href="{{ path('admin_categories') }}" class="btn btn-secondary">Abbrechen</a>
+                <button type="submit" class="btn btn-primary">
+                    Änderungen speichern
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

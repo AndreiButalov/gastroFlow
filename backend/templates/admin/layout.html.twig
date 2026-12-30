@@ -72,11 +72,10 @@
                     <span class="sidebar-label">Produkte</span>
                 </a>
                 {# KATEGORIEN #}
-                <div class="sidebar-link disabled">
+                <a href="{{ path('admin_categories') }}" class="sidebar-link {% if app.request.attributes.get('_route') starts with 'admin_categories' %}active{% endif %}">
                     <span class="sidebar-icon">▦</span>
                     <span class="sidebar-label">Kategorien</span>
-                    <span class="coming-soon">Bald</span>
-                </div>
+                </a>
                 {# TISCHE #}
                 <div class="sidebar-link disabled">
                     <span class="sidebar-icon">▣</span>
