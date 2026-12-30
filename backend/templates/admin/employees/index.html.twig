@@ -123,14 +123,26 @@
                             </td>
 
                             <td>
-                                <button
-                                    type="button"
-                                    class="employee-action-button"
-                                    disabled
-                                    title="Bearbeiten kommt als Nächstes"
-                                >
-                                    Bearbeiten
-                                </button>
+                                <div class="employee-actions">
+                                    <a href="{{ path('admin_employees_edit', {id: employee.id}) }}" class="employee-action-button">Bearbeiten</a>
+                                    <form
+                                        method="post"
+                                        action="{{ path('admin_employees_toggle_status', {id: employee.id}) }}"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="_token"
+                                            value="{{ csrf_token('toggle_employee_' ~ employee.id) }}"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="employee-action-button {{ employee.isActive ? 'action-danger' : 'action-success' }}"
+                                        >
+                                            {{ employee.isActive ? 'Deaktivieren' : 'Aktivieren' }}
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     {% else %}
