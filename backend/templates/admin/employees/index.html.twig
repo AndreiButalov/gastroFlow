@@ -8,6 +8,11 @@
 
 {% block body %}
 <div class="employees-page">
+    {% for message in app.flashes('success') %}
+    <div class="employee-success-message">
+        {{ message }}
+    </div>
+    {% endfor %}
 
     <div class="page-header">
         <div>
@@ -15,7 +20,7 @@
             <h1>Mitarbeiter</h1>
             <p>Verwalte deine Mitarbeiter, Benutzerkonten und Zugriffsrechte.</p>
         </div>
-        <a href="#" class="primary-button"><span>+</span>Mitarbeiter hinzufügen</a>
+        <a href="{{ path('admin_employees_new') }}" class="primary-button"><span>+</span>Mitarbeiter hinzufügen</a>
     </div>
 
     <section class="employee-stats">

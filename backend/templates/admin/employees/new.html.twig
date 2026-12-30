@@ -1,0 +1,107 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Mitarbeiter anlegen{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/pages/employees.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="employees-page">
+    <div class="page-header">
+        <div>
+            <span class="page-eyebrow">PERSONALVERWALTUNG</span>
+            <h1>Mitarbeiter anlegen</h1>
+            <p>Erstelle einen neuen Zugang für dein GastroFlow-Team.</p>
+        </div>
+
+        <a href="{{ path('admin_employees') }}" class="secondary-button">
+            Zurück zur Übersicht
+        </a>
+    </div>
+
+    <section class="employee-form-card">
+        <div class="employee-form-heading">
+            <h2>Persönliche Daten</h2>
+            <p>Alle Felder müssen ausgefüllt werden.</p>
+        </div>
+
+        {% if errors is not empty %}
+            <div class="form-errors">
+                {% for error in errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" action="{{ path('admin_employees_new') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('create_employee') }}">
+
+            <div class="employee-form-grid">
+                <div class="form-group">
+                    <label for="firstName">Vorname</label>
+                    <input
+                        type="text"
+                        id="firstName"
+                        name="firstName"
+                        value="{{ formData.firstName }}"
+                        placeholder="Vorname"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="lastName">Nachname</label>
+                    <input
+                        type="text"
+                        id="lastName"
+                        name="lastName"
+                        value="{{ formData.lastName }}"
+                        placeholder="Nachname"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="form-group employee-form-full">
+                    <label for="email">E-Mail-Adresse</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value="{{ formData.email }}"
+                        placeholder="mitarbeiter@restaurant.de"
+                        maxlength="180"
+                        required
+                    >
+                </div>
+
+                <div class="form-group employee-form-full">
+                    <label for="password">Startpasswort</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Mindestens 12 Zeichen"
+                        minlength="12"
+                        autocomplete="new-password"
+                        required
+                    >
+                    <small>Der Mitarbeiter kann sich damit später in der Kellner-App anmelden.</small>
+                </div>
+            </div>
+
+            <div class="employee-form-actions">
+                <a href="{{ path('admin_employees') }}" class="secondary-button">
+                    Abbrechen
+                </a>
+
+                <button type="submit" class="primary-button">
+                    Mitarbeiter erstellen
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}
