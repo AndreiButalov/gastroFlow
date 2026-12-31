@@ -1,0 +1,112 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Neue Station{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/pages/stations.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="stations-page">
+
+    <div class="page-header">
+        <div>
+            <span class="page-eyebrow">VERWALTUNG</span>
+            <h1>Neue Station</h1>
+            <p>Erstelle einen neuen Arbeitsbereich für deine Bestellungen.</p>
+        </div>
+
+        <a href="{{ path('admin_stations') }}" class="btn btn-secondary">
+            ← Zurück
+        </a>
+    </div>
+
+    {% if errors is not empty %}
+        <div class="station-error-message">
+            {% for error in errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="station-form-card">
+
+        <div class="station-form-header">
+            <div class="station-form-icon">▦</div>
+            <div>
+                <h2>Stationsinformationen</h2>
+                <p>Lege den Namen und den technischen Code der Station fest.</p>
+            </div>
+        </div>
+
+        <form method="post" class="station-form">
+
+            <input
+                type="hidden"
+                name="_token"
+                value="{{ csrf_token('create_station') }}"
+            >
+
+            <div class="station-form-grid">
+
+                <div class="station-form-field">
+                    <label for="name">Stationsname *</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        value="{{ formData.name }}"
+                        placeholder="z. B. Küche"
+                        maxlength="100"
+                        required
+                    >
+                    <small>Der Name wird in der Admin-Oberfläche angezeigt.</small>
+                </div>
+
+                <div class="station-form-field">
+                    <label for="code">Stationscode *</label>
+                    <input
+                        type="text"
+                        id="code"
+                        name="code"
+                        value="{{ formData.code }}"
+                        placeholder="z. B. kitchen"
+                        maxlength="50"
+                        pattern="[a-z0-9_-]+"
+                        required
+                    >
+                    <small>Technischer Code für die Zuordnung und Identifikation.</small>
+                </div>
+
+            </div>
+
+            <div class="station-form-checkbox">
+                <label>
+                    <input
+                        type="checkbox"
+                        name="isActive"
+                        value="1"
+                        {% if formData.isActive %}checked{% endif %}
+                    >
+                    <span>
+                        <strong>Station aktivieren</strong>
+                        <small>Aktive Stationen können für neue Produkte verwendet werden.</small>
+                    </span>
+                </label>
+            </div>
+
+            <div class="station-form-actions">
+                <a href="{{ path('admin_stations') }}" class="btn btn-secondary">
+                    Abbrechen
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    Station erstellen
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+{% endblock %}

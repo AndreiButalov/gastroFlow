@@ -82,11 +82,10 @@
                     <span class="sidebar-label">Tische</span>
                 </a>
                 {# STATIONEN #}
-                <div class="sidebar-link disabled">
-                    <span class="sidebar-icon">⚙</span>
+                <a href="{{ path('admin_stations') }}" class="sidebar-link {% if app.request.attributes.get('_route') starts with 'admin_stations' %}active{% endif %}">
+                    <span class="sidebar-icon">▦</span>
                     <span class="sidebar-label">Stationen</span>
-                    <span class="coming-soon">Bald</span>
-                </div>
+                </a>
                 <div class="sidebar-section">RESTAURANT</div>
                 {# BESTELLUNGEN #}
                 <div class="sidebar-link disabled">

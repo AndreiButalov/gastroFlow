@@ -1,0 +1,155 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Stationen{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/pages/stations.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="stations-page">
+
+    {% for message in app.flashes('success') %}
+        <div class="station-success-message">{{ message }}</div>
+    {% endfor %}
+
+    <div class="page-header">
+        <div>
+            <span class="page-eyebrow">VERWALTUNG</span>
+            <h1>Stationen</h1>
+            <p>Verwalte die Stationen für Küche, Bar und weitere Arbeitsbereiche.</p>
+        </div>
+
+        <a href="{{ path('admin_stations_new') }}" class="btn btn-primary">
+            + Neue Station
+        </a>
+    </div>
+
+    <div class="station-stats">
+        <div class="stat-card">
+            <span class="stat-label">Alle Stationen</span>
+            <strong>{{ totalCount }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Aktiv</span>
+            <strong class="stat-success">{{ activeCount }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Inaktiv</span>
+            <strong class="stat-muted">{{ inactiveCount }}</strong>
+        </div>
+    </div>
+
+    <div class="station-content-card">
+
+        <div class="station-list-header">
+            <div>
+                <h2>Alle Stationen</h2>
+                <p>Die Stationen steuern, an welchen Monitor Bestellpositionen weitergeleitet werden.</p>
+            </div>
+
+            <span class="station-count">
+                {{ totalCount }} {{ totalCount == 1 ? 'Station' : 'Stationen' }}
+            </span>
+        </div>
+
+        {% if stations is not empty %}
+
+            <div class="station-grid">
+
+                {% for station in stations %}
+                    <article class="station-card">
+
+                        <div class="station-card-top">
+                            <div class="station-icon">
+                                {% if station.code == 'kitchen' %}
+                                    ♨
+                                {% elseif station.code == 'bar' %}
+                                    ◒
+                                {% elseif station.code == 'grill' %}
+                                    ♨
+                                {% else %}
+                                    ▦
+                                {% endif %}
+                            </div>
+
+                            {% if station.isActive %}
+                                <span class="station-status station-status-active">
+                                    <span></span> Aktiv
+                                </span>
+                            {% else %}
+                                <span class="station-status station-status-inactive">
+                                    <span></span> Inaktiv
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="station-card-info">
+                            <span class="station-card-label">ARBEITSBEREICH</span>
+                            <h3>{{ station.name }}</h3>
+
+                            <div class="station-code">
+                                <span>Code:</span>
+                                <code>{{ station.code }}</code>
+                            </div>
+
+                            <div class="station-order-count">
+                                <span>Bestellpositionen:</span>
+                                <strong>{{ station.orderItems|length }}</strong>
+                            </div>
+                        </div>
+
+                        <div class="station-card-actions">
+
+                            <a
+                                href="{{ path('admin_stations_edit', {id: station.id}) }}"
+                                class="station-edit-button"
+                            >
+                                ✎ Bearbeiten
+                            </a>
+
+                            <form
+                                method="post"
+                                action="{{ path('admin_stations_toggle_status', {id: station.id}) }}"
+                                onsubmit="return confirm('Möchtest du die Station {{ station.name|e('js') }} wirklich {{ station.isActive ? 'deaktivieren' : 'aktivieren' }}?');"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="_token"
+                                    value="{{ csrf_token('toggle_station_' ~ station.id) }}"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="station-toggle-button {{ station.isActive ? 'station-toggle-deactivate' : 'station-toggle-activate' }}"
+                                >
+                                    {{ station.isActive ? 'Deaktivieren' : 'Aktivieren' }}
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </article>
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="station-empty-state">
+                <div class="station-empty-icon">▦</div>
+                <h3>Noch keine Stationen vorhanden</h3>
+                <p>Erstelle deine erste Station, zum Beispiel Küche oder Bar.</p>
+
+                <a href="{{ path('admin_stations_new') }}" class="btn btn-primary">
+                    + Erste Station erstellen
+                </a>
+            </div>
+
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}
