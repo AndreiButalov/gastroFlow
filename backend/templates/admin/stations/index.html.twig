@@ -26,130 +26,150 @@
     </div>
 
     <div class="station-stats">
-        <div class="stat-card">
-            <span class="stat-label">Alle Stationen</span>
+        <div class="station-stat-card">
+            <span>Alle Stationen</span>
             <strong>{{ totalCount }}</strong>
         </div>
 
-        <div class="stat-card">
-            <span class="stat-label">Aktiv</span>
+        <div class="station-stat-card">
+            <span>Aktiv</span>
             <strong class="stat-success">{{ activeCount }}</strong>
         </div>
 
-        <div class="stat-card">
-            <span class="stat-label">Inaktiv</span>
+        <div class="station-stat-card">
+            <span>Inaktiv</span>
             <strong class="stat-muted">{{ inactiveCount }}</strong>
         </div>
     </div>
 
     <div class="station-content-card">
 
-        <div class="station-list-header">
+        <div class="station-toolbar">
             <div>
                 <h2>Alle Stationen</h2>
-                <p>Die Stationen steuern, an welchen Monitor Bestellpositionen weitergeleitet werden.</p>
+                <p>Übersicht deiner angelegten Stationen</p>
             </div>
 
-            <span class="station-count">
-                {{ totalCount }} {{ totalCount == 1 ? 'Station' : 'Stationen' }}
-            </span>
+            <input
+                type="search"
+                id="station-search"
+                class="station-search"
+                placeholder="Station suchen..."
+            >
         </div>
 
-        {% if stations is not empty %}
-
-            <div class="station-grid">
-
-                {% for station in stations %}
-                    <article class="station-card">
-
-                        <div class="station-card-top">
-                            <div class="station-icon">
-                                {% if station.code == 'kitchen' %}
-                                    ♨
-                                {% elseif station.code == 'bar' %}
-                                    ◒
-                                {% elseif station.code == 'grill' %}
-                                    ♨
-                                {% else %}
-                                    ▦
-                                {% endif %}
-                            </div>
-
-                            {% if station.isActive %}
-                                <span class="station-status station-status-active">
-                                    <span></span> Aktiv
-                                </span>
-                            {% else %}
-                                <span class="station-status station-status-inactive">
-                                    <span></span> Inaktiv
-                                </span>
-                            {% endif %}
-                        </div>
-
-                        <div class="station-card-info">
-                            <span class="station-card-label">ARBEITSBEREICH</span>
-                            <h3>{{ station.name }}</h3>
-
-                            <div class="station-code">
-                                <span>Code:</span>
-                                <code>{{ station.code }}</code>
-                            </div>
-
-                            <div class="station-order-count">
-                                <span>Bestellpositionen:</span>
-                                <strong>{{ station.orderItems|length }}</strong>
-                            </div>
-                        </div>
-
-                        <div class="station-card-actions">
-
-                            <a
-                                href="{{ path('admin_stations_edit', {id: station.id}) }}"
-                                class="station-edit-button"
-                            >
-                                ✎ Bearbeiten
-                            </a>
-
-                            <form
-                                method="post"
-                                action="{{ path('admin_stations_toggle_status', {id: station.id}) }}"
-                                onsubmit="return confirm('Möchtest du die Station {{ station.name|e('js') }} wirklich {{ station.isActive ? 'deaktivieren' : 'aktivieren' }}?');"
-                            >
-                                <input
-                                    type="hidden"
-                                    name="_token"
-                                    value="{{ csrf_token('toggle_station_' ~ station.id) }}"
-                                >
-
-                                <button
-                                    type="submit"
-                                    class="station-toggle-button {{ station.isActive ? 'station-toggle-deactivate' : 'station-toggle-activate' }}"
-                                >
-                                    {{ station.isActive ? 'Deaktivieren' : 'Aktivieren' }}
-                                </button>
-                            </form>
-
-                        </div>
-
-                    </article>
-                {% endfor %}
-
-            </div>
-
-        {% else %}
+        {% if stations is empty %}
 
             <div class="station-empty-state">
-                <div class="station-empty-icon">▦</div>
                 <h3>Noch keine Stationen vorhanden</h3>
                 <p>Erstelle deine erste Station, zum Beispiel Küche oder Bar.</p>
 
                 <a href="{{ path('admin_stations_new') }}" class="btn btn-primary">
-                    + Erste Station erstellen
+                    Station anlegen
                 </a>
+            </div>
+
+        {% else %}
+
+            <div class="station-table-wrapper">
+                <table class="station-table" id="station-table">
+                    <thead>
+                        <tr>
+                            <th>Station</th>
+                            <th>Code</th>
+                            <th>Bestellpositionen</th>
+                            <th>Status</th>
+                            <th>Aktionen</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for station in stations %}
+                            <tr>
+                                <td>
+                                    <div class="station-name-cell">
+                                        <strong>{{ station.name }}</strong>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="station-code-badge">
+                                        {{ station.code }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="station-order-count">
+                                        {{ station.orderItems|length }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="station-status {{ station.isActive ? 'status-active' : 'status-inactive' }}">
+                                        {{ station.isActive ? 'Aktiv' : 'Deaktiviert' }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="station-actions">
+
+                                        <a
+                                            href="{{ path('admin_stations_edit', {id: station.id}) }}"
+                                            class="station-action-button"
+                                        >
+                                            Bearbeiten
+                                        </a>
+
+                                        <form
+                                            method="post"
+                                            action="{{ path('admin_stations_toggle_status', {id: station.id}) }}"
+                                            onsubmit="return confirm('Möchtest du diese Station wirklich {{ station.isActive ? 'deaktivieren' : 'aktivieren' }}?');"
+                                        >
+                                            <input
+                                                type="hidden"
+                                                name="_token"
+                                                value="{{ csrf_token('toggle_station_' ~ station.id) }}"
+                                            >
+
+                                            <button
+                                                type="submit"
+                                                class="station-action-button {{ station.isActive ? 'action-danger' : 'action-success' }}"
+                                            >
+                                                {{ station.isActive ? 'Deaktivieren' : 'Aktivieren' }}
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
 
         {% endif %}
 
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('station-search');
+    const table = document.getElementById('station-table');
+
+    if (!searchInput || !table) {
+        return;
+    }
+
+    searchInput.addEventListener('input', function () {
+        const searchValue = this.value.toLowerCase().trim();
+
+        table.querySelectorAll('tbody tr').forEach(function (row) {
+            row.style.display = row.textContent.toLowerCase().includes(searchValue)
+                ? ''
+                : 'none';
+        });
+    });
+});
+</script>
 {% endblock %}
