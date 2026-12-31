@@ -24,6 +24,12 @@ class RestaurantTable
     #[ORM\Column]
     private ?bool $isActive = null;
 
+    #[ORM\Column(type: 'float', options: ['default' => 10])]
+    private float $positionX = 10;
+
+    #[ORM\Column(type: 'float', options: ['default' => 10])]
+    private float $positionY = 10;
+
     /**
      * @var Collection<int, Order>
      */
@@ -35,8 +41,7 @@ class RestaurantTable
         $this->orders = new ArrayCollection();
     }
 
-    public function getId(): ?int
-    {
+    public function getId(): ?int {
         return $this->id;
     }
 
@@ -76,6 +81,30 @@ class RestaurantTable
         return $this;
     }
 
+    public function getPositionX(): float
+    {
+        return $this->positionX;
+    }
+
+    public function setPositionX(float $positionX): static
+    {
+        $this->positionX = max(0, min(100, $positionX));
+
+        return $this;
+    }
+
+    public function getPositionY(): float
+    {
+        return $this->positionY;
+    }
+
+    public function setPositionY(float $positionY): static
+    {
+        $this->positionY = max(0, min(100, $positionY));
+
+        return $this;
+    }
+
     /**
      * @return Collection<int, Order>
      */
@@ -97,7 +126,6 @@ class RestaurantTable
     public function removeOrder(Order $order): static
     {
         if ($this->orders->removeElement($order)) {
-            // set the owning side to null (unless already changed)
             if ($order->getRestaurantTable() === $this) {
                 $order->setRestaurantTable(null);
             }

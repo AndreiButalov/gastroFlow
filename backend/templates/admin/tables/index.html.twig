@@ -10,9 +10,7 @@
 <div class="tables-page">
 
     {% for message in app.flashes('success') %}
-        <div class="table-success-message">
-            {{ message }}
-        </div>
+        <div class="table-success-message">{{ message }}</div>
     {% endfor %}
 
     <div class="page-header">
@@ -23,6 +21,7 @@
         </div>
         <a href="{{ path('admin_tables_new') }}" class="primary-button">+ Neuer Tisch</a>
     </div>
+
     <div class="table-stats">
         <div class="stat-card">
             <span class="stat-label">Alle Tische</span>
@@ -32,13 +31,72 @@
             <span class="stat-label">Aktiv</span>
             <strong class="stat-success">{{ activeCount }}</strong>
         </div>
-
         <div class="stat-card">
             <span class="stat-label">Inaktiv</span>
             <strong class="stat-muted">{{ inactiveCount }}</strong>
         </div>
     </div>
+
     <div class="table-content-card">
+        <div class="table-toolbar">
+            <div>
+                <h2>Gastraum</h2>
+                <p>Räumliche Übersicht deiner Restauranttische</p>
+            </div>
+
+            <div class="floorplan-toolbar">
+                <button type="button" class="btn btn-secondary" id="arrangeTablesButton">
+                    <span>↔</span> Tische anordnen
+                </button>
+
+                <button type="button" class="btn btn-primary" id="savePositionsButton" hidden>
+                    Speichern
+                </button>
+
+                <button type="button" class="btn btn-secondary" id="cancelPositionsButton" hidden>
+                    Abbrechen
+                </button>
+            </div>
+        </div>
+
+        {% if tables is not empty %}
+            <div class="floorplan-legend">
+                <span><i class="legend-dot legend-active"></i> Aktiv</span>
+                <span><i class="legend-dot legend-inactive"></i> Inaktiv</span>
+                <span id="floorplanModeHint">Klicke auf „Tische anordnen“, um die Positionen zu ändern.</span>
+            </div>
+
+            <div class="floorplan-wrapper">
+                <div class="floorplan-room" id="floorplanRoom">
+                    <div class="floorplan-room-label">
+                        <span>GASTRAUM</span>
+                    </div>
+
+                    {% for table in tables %}
+                        <div
+                            class="floorplan-table {{ table.isActive ? 'floorplan-table-active' : 'floorplan-table-inactive' }}"
+                            data-table-id="{{ table.id }}"
+                            data-x="{{ table.positionX }}"
+                            data-y="{{ table.positionY }}"
+                            style="left: {{ table.positionX }}%; top: {{ table.positionY }}%;"
+                            title="Tisch {{ table.tableNumber }} – {{ table.seats }} Sitzplätze"
+                        >
+                            <span class="floorplan-table-icon">▦</span>
+                            <strong>{{ table.tableNumber }}</strong>
+                            <small>{{ table.seats }} Plätze</small>
+                            <a
+                                class="floorplan-table-edit"
+                                href="{{ path('admin_tables_edit', {id: table.id}) }}"
+                                title="Tisch bearbeiten"
+                            >✎</a>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="floorplan-save-message" id="floorplanMessage" role="status"></div>
+
+            <div class="table-content-card">
         <div class="table-toolbar">
             <div>
                 <h2>Alle Tische</h2>
@@ -147,35 +205,181 @@
         {% endif %}
 
     </div>
+
+        {% else %}
+            <div class="table-empty-state">
+                <div class="table-empty-icon">▦</div>
+                <h3>Noch keine Tische vorhanden</h3>
+                <p>Erstelle deinen ersten Tisch, um den Gastraum einzurichten.</p>
+                <a href="{{ path('admin_tables_new') }}" class="btn btn-primary">
+                    + Ersten Tisch erstellen
+                </a>
+            </div>
+        {% endif %}
+    </div>
 </div>
 
+{% if tables is not empty %}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const searchInput = document.getElementById('tableSearch');
-    const table = document.getElementById('tablesTable');
-    const noResults = document.getElementById('tableNoResults');
+    const room = document.getElementById('floorplanRoom');
+    const arrangeButton = document.getElementById('arrangeTablesButton');
+    const saveButton = document.getElementById('savePositionsButton');
+    const cancelButton = document.getElementById('cancelPositionsButton');
+    const hint = document.getElementById('floorplanModeHint');
+    const message = document.getElementById('floorplanMessage');
+    const csrfToken = {{ csrf_token('save_table_positions')|json_encode|raw }};
 
-    if (!searchInput || !table) {
-        return;
+    const tableElements = Array.from(room.querySelectorAll('.floorplan-table'));
+
+    let arrangeMode = false;
+    let draggedTable = null;
+    let startPointerX = 0;
+    let startPointerY = 0;
+    let startTableX = 0;
+    let startTableY = 0;
+    let originalPositions = {};
+
+    function getPosition(element) {
+        return {
+            x: parseFloat(element.dataset.x),
+            y: parseFloat(element.dataset.y)
+        };
     }
 
-    searchInput.addEventListener('input', function () {
-        const searchTerm = this.value.toLowerCase().trim();
-        const rows = table.querySelectorAll('tbody tr');
-        let visibleRows = 0;
+    function setPosition(element, x, y) {
+        const maxX = 100 - (element.offsetWidth / room.clientWidth * 100);
+        const maxY = 100 - (element.offsetHeight / room.clientHeight * 100);
 
-        rows.forEach(function (row) {
-            const matches = row.textContent.toLowerCase().includes(searchTerm);
+        x = Math.max(0, Math.min(maxX, x));
+        y = Math.max(0, Math.min(maxY, y));
 
-            row.style.display = matches ? '' : 'none';
+        element.dataset.x = x;
+        element.dataset.y = y;
+        element.style.left = x + '%';
+        element.style.top = y + '%';
+    }
 
-            if (matches) {
-                visibleRows++;
-            }
+    function setArrangeMode(enabled) {
+        arrangeMode = enabled;
+        room.classList.toggle('floorplan-edit-mode', enabled);
+
+        tableElements.forEach(function (element) {
+            element.classList.toggle('is-draggable', enabled);
+            element.querySelector('.floorplan-table-edit').style.display =
+                enabled ? 'none' : '';
         });
 
-        noResults.hidden = visibleRows > 0;
+        arrangeButton.hidden = enabled;
+        saveButton.hidden = !enabled;
+        cancelButton.hidden = !enabled;
+
+        hint.textContent = enabled
+            ? 'Ziehe die Tische mit der Maus an die gewünschte Position.'
+            : 'Klicke auf „Tische anordnen“, um die Positionen zu ändern.';
+    }
+
+    arrangeButton.addEventListener('click', function () {
+        originalPositions = {};
+
+        tableElements.forEach(function (element) {
+            originalPositions[element.dataset.tableId] = getPosition(element);
+        });
+
+        message.textContent = '';
+        setArrangeMode(true);
+    });
+
+    cancelButton.addEventListener('click', function () {
+        tableElements.forEach(function (element) {
+            const position = originalPositions[element.dataset.tableId];
+            setPosition(element, position.x, position.y);
+        });
+
+        setArrangeMode(false);
+        message.textContent = 'Änderungen wurden verworfen.';
+    });
+
+    tableElements.forEach(function (element) {
+        element.addEventListener('pointerdown', function (event) {
+            if (!arrangeMode || event.button !== 0) {
+                return;
+            }
+
+            event.preventDefault();
+
+            draggedTable = element;
+            draggedTable.setPointerCapture(event.pointerId);
+
+            const position = getPosition(element);
+            startTableX = position.x;
+            startTableY = position.y;
+            startPointerX = event.clientX;
+            startPointerY = event.clientY;
+
+            element.classList.add('is-dragging');
+        });
+
+        element.addEventListener('pointermove', function (event) {
+            if (draggedTable !== element) {
+                return;
+            }
+
+            const deltaX = (event.clientX - startPointerX) / room.clientWidth * 100;
+            const deltaY = (event.clientY - startPointerY) / room.clientHeight * 100;
+
+            setPosition(element, startTableX + deltaX, startTableY + deltaY);
+        });
+
+        function stopDragging() {
+            if (draggedTable === element) {
+                element.classList.remove('is-dragging');
+                draggedTable = null;
+            }
+        }
+
+        element.addEventListener('pointerup', stopDragging);
+        element.addEventListener('pointercancel', stopDragging);
+    });
+
+    saveButton.addEventListener('click', async function () {
+        saveButton.disabled = true;
+        message.textContent = 'Positionen werden gespeichert ...';
+
+        const positions = tableElements.map(function (element) {
+            return {
+                id: Number(element.dataset.tableId),
+                x: Number(element.dataset.x),
+                y: Number(element.dataset.y)
+            };
+        });
+
+        try {
+            const response = await fetch('{{ path('admin_tables_save_positions') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                body: JSON.stringify({ positions: positions })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Speichern fehlgeschlagen.');
+            }
+
+            message.textContent = result.message;
+            setArrangeMode(false);
+
+        } catch (error) {
+            message.textContent = error.message || 'Fehler beim Speichern.';
+        } finally {
+            saveButton.disabled = false;
+        }
     });
 });
 </script>
+{% endif %}
 {% endblock %}

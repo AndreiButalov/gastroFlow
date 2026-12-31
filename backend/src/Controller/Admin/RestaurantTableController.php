@@ -91,7 +91,13 @@ class RestaurantTableController extends AbstractController
                 $table->setTableNumber($formData['tableNumber']);
                 $table->setSeats((int) $formData['seats']);
                 $table->setIsActive($formData['isActive']);
-
+                // Automatische Position im Gastraum
+                $existingTables = $tableRepository->findAll();
+                $tableCount = count($existingTables);
+                $column = $tableCount % 5;
+                $row = intdiv($tableCount, 5);
+                $table->setPositionX(5 + ($column * 18));
+                $table->setPositionY(5 + ($row * 18));
                 $entityManager->persist($table);
                 $entityManager->flush();
 
@@ -186,11 +192,7 @@ class RestaurantTableController extends AbstractController
         ]);
     }
 
-    #[Route(
-        '/{id}/toggle-status',
-        name: 'admin_tables_toggle_status',
-        methods: ['POST']
-    )]
+    #[Route('/{id}/toggle-status', name: 'admin_tables_toggle_status', methods: ['POST'])]
     public function toggleStatus(
         int $id,
         Request $request,
@@ -225,4 +227,77 @@ class RestaurantTableController extends AbstractController
 
         return $this->redirectToRoute('admin_tables');
     }
+
+
+    #[Route('/positions', name: 'admin_tables_save_positions', methods: ['POST'])]
+    public function savePositions(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        RestaurantTableRepository $tableRepository
+    ): Response {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        if (!$this->isCsrfTokenValid(
+            'save_table_positions',
+            (string) $request->headers->get('X-CSRF-TOKEN')
+        )) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Ungültiger CSRF-Token.',
+            ], Response::HTTP_FORBIDDEN);
+        }
+
+        $data = json_decode($request->getContent(), true);
+
+        if (!is_array($data) || !isset($data['positions']) || !is_array($data['positions'])) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Ungültige Positionsdaten.',
+            ], Response::HTTP_BAD_REQUEST);
+        }
+
+        foreach ($data['positions'] as $position) {
+            if (
+                !isset($position['id'], $position['x'], $position['y'])
+                || !is_numeric($position['id'])
+                || !is_numeric($position['x'])
+                || !is_numeric($position['y'])
+            ) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Ungültige Tischposition.',
+                ], Response::HTTP_BAD_REQUEST);
+            }
+
+            $x = (float) $position['x'];
+            $y = (float) $position['y'];
+
+            if ($x < 0 || $x > 100 || $y < 0 || $y > 100) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Die Tischposition liegt außerhalb des Gastraums.',
+                ], Response::HTTP_BAD_REQUEST);
+            }
+
+            $table = $tableRepository->find((int) $position['id']);
+
+            if (!$table) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Ein Tisch wurde nicht gefunden.',
+                ], Response::HTTP_NOT_FOUND);
+            }
+
+            $table->setPositionX($x);
+            $table->setPositionY($y);
+        }
+
+        $entityManager->flush();
+
+        return $this->json([
+            'success' => true,
+            'message' => 'Die Tischpositionen wurden gespeichert.',
+        ]);
+    }
+
 }
