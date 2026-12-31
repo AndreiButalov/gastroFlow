@@ -1,0 +1,181 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Tische{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/pages/tables.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="tables-page">
+
+    {% for message in app.flashes('success') %}
+        <div class="table-success-message">
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    <div class="page-header">
+        <div>
+            <span class="page-eyebrow">VERWALTUNG</span>
+            <h1>Tische</h1>
+            <p>Verwalte deine Restauranttische und deren Sitzplatzkapazität.</p>
+        </div>
+        <a href="{{ path('admin_tables_new') }}" class="primary-button">+ Neuer Tisch</a>
+    </div>
+    <div class="table-stats">
+        <div class="stat-card">
+            <span class="stat-label">Alle Tische</span>
+            <strong>{{ totalCount }}</strong>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Aktiv</span>
+            <strong class="stat-success">{{ activeCount }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Inaktiv</span>
+            <strong class="stat-muted">{{ inactiveCount }}</strong>
+        </div>
+    </div>
+    <div class="table-content-card">
+        <div class="table-toolbar">
+            <div>
+                <h2>Alle Tische</h2>
+                <p>Übersicht und Verwaltung deiner Tische</p>
+            </div>
+            <div class="table-search">
+                <span>⌕</span>
+                <input
+                    type="search"
+                    id="tableSearch"
+                    placeholder="Tisch suchen..."
+                    autocomplete="off"
+                >
+            </div>
+        </div>
+        {% if tables is not empty %}
+            <div class="table-responsive">
+                <table class="admin-table" id="tablesTable">
+                    <thead>
+                        <tr>
+                            <th>TISCH</th>
+                            <th>SITZPLÄTZE</th>
+                            <th>STATUS</th>
+                            <th>AKTIONEN</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for table in tables %}
+                            <tr>
+                                <td>
+                                    <div class="table-name">
+                                        <span class="table-icon">▦</span>
+                                        <strong>Tisch {{ table.tableNumber }}</strong>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="table-seats">
+                                        <span>♙</span>
+                                        {{ table.seats }}
+                                        {{ table.seats == 1 ? 'Sitzplatz' : 'Sitzplätze' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if table.isActive %}
+                                        <span class="table-status status-active">
+                                            <span></span>
+                                            Aktiv
+                                        </span>
+                                    {% else %}
+                                        <span class="table-status status-inactive">
+                                            <span></span>
+                                            Inaktiv
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="table-actions">
+                                        <a
+                                            href="{{ path('admin_tables_edit', {id: table.id}) }}"
+                                            class="table-action-button"
+                                        >
+                                            Bearbeiten
+                                        </a>
+
+                                        <form
+                                            method="post"
+                                            action="{{ path('admin_tables_toggle_status', {id: table.id}) }}"
+                                            onsubmit="return confirm('Möchtest du diesen Tisch wirklich {{ table.isActive ? 'deaktivieren' : 'aktivieren' }}?');"
+                                        >
+                                            <input
+                                                type="hidden"
+                                                name="_token"
+                                                value="{{ csrf_token('toggle_restaurant_table_' ~ table.id) }}"
+                                            >
+
+                                            <button
+                                                type="submit"
+                                                class="table-action-button {{ table.isActive ? 'action-danger' : 'action-success' }}"
+                                            >
+                                                {{ table.isActive ? 'Deaktivieren' : 'Aktivieren' }}
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-no-results" id="tableNoResults" hidden>
+                Keine passenden Tische gefunden.
+            </div>
+
+        {% else %}
+            <div class="table-empty-state">
+                <div class="table-empty-icon">▦</div>
+                <h3>Noch keine Tische vorhanden</h3>
+                <p>Erstelle deinen ersten Tisch, um mit der Verwaltung zu beginnen.</p>
+
+                <a href="{{ path('admin_tables_new') }}" class="btn btn-primary">
+                    + Ersten Tisch erstellen
+                </a>
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('tableSearch');
+    const table = document.getElementById('tablesTable');
+    const noResults = document.getElementById('tableNoResults');
+
+    if (!searchInput || !table) {
+        return;
+    }
+
+    searchInput.addEventListener('input', function () {
+        const searchTerm = this.value.toLowerCase().trim();
+        const rows = table.querySelectorAll('tbody tr');
+        let visibleRows = 0;
+
+        rows.forEach(function (row) {
+            const matches = row.textContent.toLowerCase().includes(searchTerm);
+
+            row.style.display = matches ? '' : 'none';
+
+            if (matches) {
+                visibleRows++;
+            }
+        });
+
+        noResults.hidden = visibleRows > 0;
+    });
+});
+</script>
+{% endblock %}

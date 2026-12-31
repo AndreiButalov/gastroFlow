@@ -1,0 +1,103 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Neuer Tisch{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/pages/tables.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="tables-page">
+
+    <div class="page-header">
+        <div>
+            <span class="page-eyebrow">VERWALTUNG</span>
+            <h1>Neuer Tisch</h1>
+            <p>Lege einen neuen Restauranttisch an.</p>
+        </div>
+        <a href="{{ path('admin_tables') }}" class="primary-button">Zurück</a>
+    </div>
+
+    <div class="table-form-card">
+
+        <div class="table-form-heading">
+            <h2> Tischinformationen</h2>
+            <p>Trage die wichtigsten Informationen zum Tisch ein.</p>
+        </div>
+
+        {% if errors is not empty %}
+            <div class="table-form-errors">
+                {% for error in errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" class="table-form">
+            <input
+                type="hidden"
+                name="_token"
+                value="{{ csrf_token('create_restaurant_table') }}"
+            >
+
+            <div class="table-form-grid">
+
+                <div class="table-form-field">
+                    <label for="tableNumber">Tischnummer</label>
+                    <input
+                        type="text"
+                        id="tableNumber"
+                        name="tableNumber"
+                        value="{{ formData.tableNumber }}"
+                        placeholder="z. B. 1 oder Terrasse 1"
+                        maxlength="20"
+                        required
+                    >
+                    <small>Eindeutige Bezeichnung des Tisches.</small>
+                </div>
+
+                <div class="table-form-field">
+                    <label for="seats">Anzahl der Sitzplätze</label>
+                    <input
+                        type="number"
+                        id="seats"
+                        name="seats"
+                        value="{{ formData.seats }}"
+                        min="1"
+                        step="1"
+                        required
+                    >
+                    <small>Wie viele Gäste an diesem Tisch sitzen können.</small>
+                </div>
+
+            </div>
+
+            <div class="table-form-checkbox">
+                <label>
+                    <input
+                        type="checkbox"
+                        name="isActive"
+                        value="1"
+                        {{ formData.isActive ? 'checked' : '' }}
+                    >
+                    <span>
+                        <strong>Tisch aktiv</strong>
+                        <small>Der Tisch kann im Bestellsystem verwendet werden.</small>
+                    </span>
+                </label>
+            </div>
+
+            <div class="table-form-actions">
+                <a href="{{ path('admin_tables') }}" class="btn btn-secondary">
+                    Abbrechen
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    Tisch erstellen
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}
