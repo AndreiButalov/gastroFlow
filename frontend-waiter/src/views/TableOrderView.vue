@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, Minus, Plus, ShoppingCart, Send, RefreshCw, Search, Utensils, Trash2, } from '@lucide/vue'
 import api, { getTables, getTableOrders, type RestaurantTable, type RestaurantOrder, } from '@/services/api'
@@ -60,6 +60,7 @@ const errorMessage = ref('')
 const successMessage = ref('')
 const selectedCategoryId = ref<number | null>(null)
 const searchQuery = ref('')
+let refreshInterval: number | undefined
 
 const tableNumber = computed(() => {
   const value = route.params.tableNumber
@@ -252,32 +253,54 @@ function goBack() {
   router.push({ name: 'tables' })
 }
 
-onMounted(loadData)
+onMounted(() => {
+  void loadData()
+
+  refreshInterval = window.setInterval(() => {
+    if (!loading.value && !sending.value && table.value) {
+      void loadOrders().catch(() => undefined)
+    }
+  }, 5000)
+})
+
+onUnmounted(() => {
+  if (refreshInterval !== undefined) {
+    window.clearInterval(refreshInterval)
+  }
+})
 </script>
 
 <template>
-  <main class="min-h-screen w-full bg-[#0b1020] p-4 pb-10 text-slate-100 sm:p-6">
+  <main class="min-h-full w-full bg-[#0b1020] p-4 pb-10 text-slate-100 sm:p-6">
+    <!-- PAGE HEADER -->
     <header class="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#29334d] pb-5">
       <div class="flex items-center gap-4">
         <button
           type="button"
           class="flex h-11 w-11 items-center justify-center rounded-xl border border-[#35405c] bg-[#151d33] text-slate-300 transition hover:border-violet-400 hover:text-white"
+          title="Zurück zur Tischübersicht"
           @click="goBack"
         >
           <ArrowLeft :size="20" />
         </button>
+
         <div>
-          <h1 class="text-xl font-bold text-white">
-            Gastro<span class="text-violet-400">Flow</span>
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-400">
+            Servicebereich
+          </p>
+          <h1 class="mt-1 text-xl font-bold text-white">
+            Bestellaufnahme
           </h1>
-          <p class="text-xs text-slate-500">Bestellaufnahme</p>
         </div>
       </div>
+
       <div
         v-if="table"
         class="rounded-xl border border-violet-400/30 bg-violet-500/10 px-5 py-3"
       >
-        <p class="text-[10px] font-bold uppercase tracking-wider text-violet-300">Aktueller Tisch</p>
+        <p class="text-[10px] font-bold uppercase tracking-wider text-violet-300">
+          Aktueller Tisch
+        </p>
         <p class="text-xl font-bold text-white">
           Tisch {{ table.tableNumber }}
           <span class="ml-1 text-xs font-normal text-slate-400">
@@ -285,7 +308,7 @@ onMounted(loadData)
           </span>
         </p>
       </div>
-    </header>
+  </header>
     <div
       v-if="loading"
       class="rounded-2xl border border-[#29334d] bg-[#151d33] p-12 text-center text-slate-400"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { Armchair, CheckCircle2, Clock, ClipboardList, RefreshCw, Users, Utensils, } from '@lucide/vue'
 import { getTables, getTableOrders, type RestaurantOrder, type RestaurantTable, } from '@/services/api'
 
@@ -11,6 +11,7 @@ const tables = ref<RestaurantTable[]>([])
 const orders = ref<DashboardOrder[]>([])
 const loading = ref(true)
 const errorMessage = ref('')
+let refreshInterval: number | undefined
 
 const occupiedTables = computed(() =>
   tables.value.filter((table) =>
@@ -83,11 +84,25 @@ function orderTotal(order: DashboardOrder): number {
   )
 }
 
-onMounted(loadDashboard)
+onMounted(() => {
+  void loadDashboard()
+
+  refreshInterval = window.setInterval(() => {
+    if (!loading.value) {
+      void loadDashboard()
+    }
+  }, 10000)
+})
+
+onUnmounted(() => {
+  if (refreshInterval !== undefined) {
+    window.clearInterval(refreshInterval)
+  }
+})
 </script>
 
 <template>
-  <div class="min-h-screen w-full bg-[#0b1020] p-5 text-slate-100 sm:p-8">
+  <div class="min-h-full w-full bg-[#0b1020] p-5 pb-10 text-slate-100 sm:p-8">
     <!-- PAGE HEADER -->
     <section class="mb-8 flex flex-wrap items-center justify-between gap-4">
       <div>
