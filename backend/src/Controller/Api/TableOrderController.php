@@ -40,6 +40,8 @@ class TableOrderController extends AbstractController
                 'tableNumber' => $table->getTableNumber(),
                 'seats' => $table->getSeats(),
                 'isActive' => $table->isActive(),
+                'positionX' => $table->getPositionX(),
+                'positionY' => $table->getPositionY(),
             ];
         }
 
