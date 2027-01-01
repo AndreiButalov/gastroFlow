@@ -99,6 +99,7 @@
                         <tr>
                             <th>Monitor</th>
                             <th>Station</th>
+                            <th>Monitor-URL</th>
                             <th>Erstellt am</th>
                             <th>Status</th>
                             <th class="col-actions">Aktionen</th>
@@ -118,6 +119,30 @@
                                     <span class="role-badge">
                                         {{ monitor.station.name }}
                                     </span>
+                                </td>
+                                <td>
+                                    {% set monitorUrl = stationFrontendUrl ~ '/monitor/' ~ monitor.id %}
+
+                                    <div class="action-buttons">
+                                        <a
+                                            href="{{ monitorUrl }}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="action-button"
+                                        >
+                                            Monitor öffnen
+                                        </a>
+
+                                        <button
+                                            type="button"
+                                            class="action-button"
+                                            onclick="navigator.clipboard.writeText('{{ monitorUrl|e('js') }}').then(() => { this.textContent = 'Kopiert!'; setTimeout(() => this.textContent = 'URL kopieren', 2000); })"
+                                        >
+                                            URL kopieren
+                                        </button>
+                                    </div>
+
+                                    <span class="cell-description">{{ monitorUrl }}</span>
                                 </td>
 
                                 <td>

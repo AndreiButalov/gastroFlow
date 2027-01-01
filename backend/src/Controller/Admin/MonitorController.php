@@ -11,6 +11,7 @@ use App\Repository\StationRepository;
 use App\Service\MonitorTokenService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -19,8 +20,11 @@ use Symfony\Component\Routing\Attribute\Route;
 class MonitorController extends AbstractController
 {
     #[Route('', name: 'admin_monitors', methods: ['GET'])]
-    public function index(MonitorRepository $monitorRepository): Response
-    {
+    public function index(
+        MonitorRepository $monitorRepository,
+        #[Autowire('%env(STATION_FRONTEND_URL)%')]
+        string $stationFrontendUrl,
+    ): Response {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
         $monitors = $monitorRepository->findBy([], [
@@ -39,6 +43,7 @@ class MonitorController extends AbstractController
             'totalCount' => $totalCount,
             'activeCount' => $activeCount,
             'inactiveCount' => $totalCount - $activeCount,
+            'stationFrontendUrl' => rtrim($stationFrontendUrl, '/'),
         ]);
     }
 
