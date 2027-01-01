@@ -8,6 +8,7 @@ use App\Entity\OrderItem;
 use App\Repository\OrderItemRepository;
 use App\Repository\StationRepository;
 use App\Service\StationOrderService;
+use App\Security\MonitorUser;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
@@ -40,6 +41,13 @@ class StationController extends AbstractController
                 'success' => false,
                 'message' => 'Station not found or inactive.',
             ], Response::HTTP_NOT_FOUND);
+        }
+
+        if (!$this->canMonitorAccessStation($stationId)) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Access denied for this station.',
+            ], Response::HTTP_FORBIDDEN);
         }
 
         $items = $this->stationOrderService->getActiveItems($stationId);
@@ -101,7 +109,7 @@ class StationController extends AbstractController
         int $itemId,
     ): JsonResponse {
         $orderItem = $this->findStationOrderItem($stationId, $itemId);
-
+   
         if ($orderItem instanceof JsonResponse) {
             return $orderItem;
         }
@@ -136,6 +144,13 @@ class StationController extends AbstractController
                 'success' => false,
                 'message' => 'Station not found or inactive.',
             ], Response::HTTP_NOT_FOUND);
+        }
+
+        if (!$this->canMonitorAccessStation($stationId)) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Access denied for this station.',
+            ], Response::HTTP_FORBIDDEN);
         }
 
         $orderItem = $this->orderItemRepository->find($itemId);
@@ -191,5 +206,44 @@ class StationController extends AbstractController
                 'number' => $table->getTableNumber(),
             ],
         ];
+    }
+
+    /**
+     * Returns an active station by its unique code.
+     */
+    #[Route('/by-code/{code}', name: 'by_code', methods: ['GET'])]
+    public function findByCode(string $code): JsonResponse
+    {
+        $station = $this->stationRepository->findActiveByCode($code);
+
+        if ($station === null) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Station not found or inactive.',
+            ], Response::HTTP_NOT_FOUND);
+        }
+
+        return $this->json([
+            'success' => true,
+            'station' => [
+                'id' => $station->getId(),
+                'name' => $station->getName(),
+                'code' => $station->getCode(),
+            ],
+        ]);
+    }
+
+    /**
+     * Checks whether the authenticated monitor belongs to the requested station.
+     */
+    private function canMonitorAccessStation(int $stationId): bool
+    {
+        $user = $this->getUser();
+
+        if (!$user instanceof MonitorUser) {
+            return false;
+        }
+
+        return $user->getMonitor()->getStation()->getId() === $stationId;
     }
 }

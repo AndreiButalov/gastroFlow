@@ -1,0 +1,184 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Monitore{% endblock %}
+
+{% block body %}
+<div class="page">
+
+    {% for message in app.flashes('success') %}
+        <div class="alert-success">{{ message }}</div>
+    {% endfor %}
+
+    {% for token in app.flashes('monitor_token') %}
+        <div class="form-card">
+            <div class="form-heading">
+                <h2>Monitor-Token – jetzt kopieren!</h2>
+                <p>Dieser Token wird aus Sicherheitsgründen nur einmal angezeigt.</p>
+            </div>
+
+            <div class="form-group">
+                <label for="monitor-token">Geheimer Monitor-Token</label>
+                <input
+                    type="text"
+                    id="monitor-token"
+                    class="search-input"
+                    value="{{ token }}"
+                    readonly
+                >
+            </div>
+
+            <div class="form-actions">
+                <button
+                    type="button"
+                    class="primary-button"
+                    onclick="navigator.clipboard.writeText(document.getElementById('monitor-token').value).then(() => this.textContent = 'Kopiert!')"
+                >
+                    Token kopieren
+                </button>
+            </div>
+        </div>
+    {% endfor %}
+
+    <div class="page-header">
+        <div>
+            <span class="page-eyebrow">VERWALTUNG</span>
+            <h1>Monitore</h1>
+            <p>Verwalte deine Küchen-, Bar- und weiteren Stationsmonitore.</p>
+        </div>
+
+        <a href="{{ path('admin_monitors_new') }}" class="primary-button">
+            + Neuer Monitor
+        </a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-label">Alle Monitore</span>
+            <strong>{{ totalCount }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Aktiv</span>
+            <strong class="stat-active">{{ activeCount }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Inaktiv</span>
+            <strong class="stat-inactive">{{ inactiveCount }}</strong>
+        </div>
+    </div>
+
+    <div class="table-section">
+        <div class="table-header">
+            <div>
+                <h2>Alle Monitore</h2>
+                <p>Übersicht deiner registrierten Stationsmonitore</p>
+            </div>
+
+            <input
+                type="search"
+                id="monitor-search"
+                class="search-input"
+                placeholder="Monitor suchen..."
+            >
+        </div>
+
+        {% if monitors is empty %}
+            <div class="empty-state">
+                <h3>Noch keine Monitore vorhanden</h3>
+                <p>Erstelle deinen ersten Monitor und ordne ihn einer Station zu.</p>
+
+                <a href="{{ path('admin_monitors_new') }}" class="primary-button">
+                    Monitor anlegen
+                </a>
+            </div>
+        {% else %}
+            <div class="table-wrapper">
+                <table id="monitor-table">
+                    <thead>
+                        <tr>
+                            <th>Monitor</th>
+                            <th>Station</th>
+                            <th>Erstellt am</th>
+                            <th>Status</th>
+                            <th class="col-actions">Aktionen</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for monitor in monitors %}
+                            <tr>
+                                <td>
+                                    <div class="name-cell">
+                                        <strong>{{ monitor.name }}</strong>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="role-badge">
+                                        {{ monitor.station.name }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {{ monitor.createdAt|date('d.m.Y H:i') }}
+                                </td>
+
+                                <td>
+                                    <span class="status {{ monitor.isActive ? 'active' : 'inactive' }}">
+                                        <span></span>
+                                        {{ monitor.isActive ? 'Aktiv' : 'Deaktiviert' }}
+                                    </span>
+                                </td>
+
+                                <td class="col-actions">
+                                    <div class="action-buttons">                                        
+                                        <a href="{{ path('admin_monitors_edit', {id: monitor.id}) }}"class="action-button">Bearbeiten</a>
+                                        <form
+                                            method="post"
+                                            action="{{ path('admin_monitors_toggle_status', {id: monitor.id}) }}"
+                                            onsubmit="return confirm('Möchtest du diesen Monitor wirklich {{ monitor.isActive ? 'deaktivieren' : 'aktivieren' }}?');"
+                                        >
+                                            <input
+                                                type="hidden"
+                                                name="_token"
+                                                value="{{ csrf_token('toggle_monitor_' ~ monitor.id) }}"
+                                            >
+
+                                            <button
+                                                type="submit"
+                                                class="action-button {{ monitor.isActive ? 'action-danger' : 'action-success' }}"
+                                            >
+                                                {{ monitor.isActive ? 'Deaktivieren' : 'Aktivieren' }}
+                                            </button>
+                                        </form>                                        
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('monitor-search');
+    const table = document.getElementById('monitor-table');
+
+    if (!searchInput || !table) {
+        return;
+    }
+
+    searchInput.addEventListener('input', function () {
+        const searchValue = this.value.toLowerCase().trim();
+
+        table.querySelectorAll('tbody tr').forEach(function (row) {
+            row.style.display = row.textContent.toLowerCase().includes(searchValue) ? '' : 'none';
+        });
+    });
+});
+</script>
+{% endblock %}

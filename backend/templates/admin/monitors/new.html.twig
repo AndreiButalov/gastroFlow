@@ -1,0 +1,103 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Neuer Monitor{% endblock %}
+
+{% block body %}
+<div class="page">
+
+    <div class="page-header">
+        <div>
+            <span class="page-eyebrow">VERWALTUNG</span>
+            <h1>Neuer Monitor</h1>
+            <p>Registriere einen neuen Monitor und weise ihn einer Station zu.</p>
+        </div>
+
+        <a href="{{ path('admin_monitors') }}" class="secondary-button">
+            Zurück zur Übersicht
+        </a>
+    </div>
+
+    {% if errors is not empty %}
+        <div class="form-errors">
+            {% for error in errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if stations is empty %}
+        <div class="empty-state">
+            <h3>Keine aktiven Stationen vorhanden</h3>
+            <p>Du musst zuerst mindestens eine aktive Station erstellen.</p>
+            <a href="{{ path('admin_stations_new') }}" class="primary-button">
+                Station erstellen
+            </a>
+        </div>
+    {% else %}
+        <div class="form-card">
+            <div class="form-heading">
+                <h2>Monitordaten</h2>
+                <p>Lege den Namen und die zugehörige Station fest.</p>
+            </div>
+
+            <form method="post" action="{{ path('admin_monitors_new') }}">
+
+                <input
+                    type="hidden"
+                    name="_token"
+                    value="{{ csrf_token('create_monitor') }}"
+                >
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="name">Monitorname *</label>
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            value="{{ formData.name }}"
+                            placeholder="z. B. Küchenmonitor 1"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="stationId">Station *</label>
+                        <select
+                            id="stationId"
+                            name="stationId"
+                            required
+                        >
+                            <option value="">Station auswählen</option>
+
+                            {% for station in stations %}
+                                <option
+                                    value="{{ station.id }}"
+                                    {% if formData.stationId == station.id ~ '' %}selected{% endif %}
+                                >
+                                    {{ station.name }} ({{ station.code }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <a href="{{ path('admin_monitors') }}" class="secondary-button">
+                        Abbrechen
+                    </a>
+
+                    <button type="submit" class="primary-button">
+                        Monitor erstellen
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

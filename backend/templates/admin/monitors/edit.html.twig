@@ -1,0 +1,116 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Monitor bearbeiten{% endblock %}
+
+{% block body %}
+<div class="page">
+
+    <div class="page-header">
+        <div>
+            <span class="page-eyebrow">VERWALTUNG</span>
+            <h1>Monitor bearbeiten</h1>
+            <p>Ändere den Namen oder die zugewiesene Station.</p>
+        </div>
+
+        <a href="{{ path('admin_monitors') }}" class="secondary-button">
+            Zurück zur Übersicht
+        </a>
+    </div>
+
+    {% if errors is not empty %}
+        <div class="form-errors">
+            {% for error in errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="form-card">
+        <div class="form-heading">
+            <h2>Monitordaten</h2>
+            <p>Monitor-ID: {{ monitor.id }}</p>
+        </div>
+
+        <form method="post" action="{{ path('admin_monitors_edit', {id: monitor.id}) }}">
+
+            <input
+                type="hidden"
+                name="_token"
+                value="{{ csrf_token('edit_monitor_' ~ monitor.id) }}"
+            >
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="name">Monitorname *</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        value="{{ formData.name }}"
+                        placeholder="z. B. Küchenmonitor 1"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="stationId">Station *</label>
+                    <select id="stationId" name="stationId" required>
+                        <option value="">Station auswählen</option>
+
+                        {% for station in stations %}
+                            <option
+                                value="{{ station.id }}"
+                                {% if formData.stationId == station.id ~ '' %}selected{% endif %}
+                            >
+                                {{ station.name }} ({{ station.code }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ path('admin_monitors') }}" class="secondary-button">
+                    Abbrechen
+                </a>
+
+                <button type="submit" class="primary-button">
+                    Änderungen speichern
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <div class="form-card" style="margin-top: 24px;">
+        <div class="form-heading">
+            <h2>Gefahrenbereich</h2>
+            <p>Das Löschen eines Monitors kann nicht rückgängig gemacht werden.</p>
+        </div>
+
+        <form
+            method="post"
+            action="{{ path('admin_monitors_delete', {id: monitor.id}) }}"
+            onsubmit="return confirm('Möchtest du diesen Monitor wirklich dauerhaft löschen?');"
+        >
+            <input
+                type="hidden"
+                name="_token"
+                value="{{ csrf_token('delete_monitor_' ~ monitor.id) }}"
+            >
+
+            <button
+                type="submit"
+                class="action-button"
+                style="background: #dc2626; color: white; border-color: #dc2626;"
+            >
+                Monitor dauerhaft löschen
+            </button>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

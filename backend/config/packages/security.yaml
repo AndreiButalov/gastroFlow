@@ -19,6 +19,7 @@ security:
             provider: app_user_provider
             custom_authenticators:
                 - App\Security\ApiTokenAuthenticator
+                - App\Security\MonitorTokenAuthenticator
             entry_point: App\Security\ApiTokenAuthenticator
 
         main:
@@ -37,6 +38,7 @@ security:
         - { path: ^/admin/login$, roles: PUBLIC_ACCESS }
         - { path: ^/admin, roles: ROLE_ADMIN }
         - { path: ^/api/auth/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/monitors/connect$, roles: PUBLIC_ACCESS }
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
 
 when@test:

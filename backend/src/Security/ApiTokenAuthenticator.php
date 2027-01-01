@@ -25,12 +25,18 @@ class ApiTokenAuthenticator extends AbstractAuthenticator implements Authenticat
     ) {
     }
 
+    
     public function supports(Request $request): ?bool
     {
-        $authorization = $request->headers->get('Authorization', '');
+        $authorization = trim($request->headers->get('Authorization', ''));
+
+        if (preg_match('/^Bearer\s+gfmon_/i', $authorization) === 1) {
+            return false;
+        }
 
         return preg_match('/^Bearer\s+/i', $authorization) === 1;
     }
+
 
     public function authenticate(Request $request): SelfValidatingPassport
     {
