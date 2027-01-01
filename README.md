@@ -1,31 +1,35 @@
-
 # GastroFlow
 
-GastroFlow ist ein webbasiertes Restaurant-Management- und Bestellsystem. Es besteht aus einem Symfony-Backend und zwei Vue-Frontends.
+GastroFlow ist ein webbasiertes Restaurant-Management- und Bestellsystem. Es ermöglicht die Verwaltung von Mitarbeitern, Produkten, Kategorien, Tischen und Stationen sowie die digitale Aufnahme und Verarbeitung von Restaurantbestellungen.
+
+Das Projekt besteht aus einem Symfony-Backend, einer Vue-Anwendung für den Service und einer Vue-Anwendung für die Küchen- und Stationsmonitore.
 
 ## Technologie-Stack
 
 ### Backend
-- PHP 8.4
+- PHP 8.4+
 - Symfony 7.4 LTS
 - Doctrine ORM
 - PostgreSQL 17
 - Symfony Security
-- Symfony Mercure (Echtzeit-Kommunikation)
 - REST API
+- PHPUnit
 
-### Frontend
+### Frontends
 - Vue.js 3
 - TypeScript
 - Vite
 - Tailwind CSS 4
 - Vue Router
 - Pinia
+- Axios
+- Lucide Icons
 
-### Infrastruktur
+### Infrastruktur und Kommunikation
 - Docker
 - Docker Compose
 - Git / GitHub
+- Symfony Mercure (geplante Echtzeitintegration)
 
 ---
 
@@ -34,22 +38,42 @@ GastroFlow ist ein webbasiertes Restaurant-Management- und Bestellsystem. Es bes
 ```text
 gastroFlow/
 │
-├── backend/                 # Symfony Backend, API und Administration
+├── backend/
+│   ├── src/
+│   │   ├── Controller/
+│   │   │   ├── Api/
+│   │   │   └── Admin/
+│   │   ├── Entity/
+│   │   ├── Repository/
+│   │   ├── Security/
+│   │   └── Service/
+│   │
+│   ├── migrations/
+│   ├── templates/
+│   ├── public/
+│   └── tests/
 │
-├── frontend-waiter/         # Vue-App für Kellner und Service-Tablets
+├── frontend-waiter/
+│   └── src/
+│       ├── components/
+│       ├── router/
+│       ├── services/
+│       ├── stores/
+│       └── views/
 │
-├── frontend-station/        # Vue-App für Küche, Bar und Grill
+├── frontend-station/
+│   └── src/
+│       ├── components/
+│       ├── router/
+│       ├── services/
+│       ├── stores/
+│       └── views/
 │
-├── docker-compose.yml       # PostgreSQL Datenbank
-│
+├── docker-compose.yml
 └── README.md
 ```
 
----
-
-# 2. Voraussetzungen
-
-Vor der Installation müssen folgende Programme vorhanden sein:
+## 2. Voraussetzungen
 
 | Software | Version |
 |---|---|
@@ -61,9 +85,7 @@ Vor der Installation müssen folgende Programme vorhanden sein:
 | Docker Compose | Aktuelle Version |
 | Git | Aktuelle Version |
 
-## PHP-Erweiterungen
-
-Folgende PHP-Erweiterungen werden benötigt:
+### Benötigte PHP-Erweiterungen
 
 - pdo_pgsql
 - intl
@@ -72,7 +94,7 @@ Folgende PHP-Erweiterungen werden benötigt:
 - iconv
 - xml
 
-Installation überprüfen:
+Versionen überprüfen:
 
 ```powershell
 php -v
@@ -91,59 +113,18 @@ php -m
 
 ---
 
-# 3. Backend installieren
-
-## 3.1 Repository herunterladen
+# 3. Projekt herunterladen und Datenbank starten
 
 Repository klonen:
 
 ```powershell
-git clone https://github.com/AndreiButalov/gastroFlow.git gastroFlow
-```
-
-In das Projektverzeichnis wechseln:
-
-```powershell
+git clone https://github.com/AndreiButalov/gastroFlow.git
 cd gastroFlow
 ```
 
-## 3.2 PostgreSQL mit Docker starten
+## PostgreSQL starten
 
-Die Datei `docker-compose.yml` befindet sich im Hauptverzeichnis des Projekts.
-
-### docker-compose.yml
-
-```yaml
-services:
-  database:
-    image: postgres:17-alpine
-    container_name: gastroflow-db
-    restart: unless-stopped
-
-    environment:
-      POSTGRES_DB: gastroflow
-      POSTGRES_USER: gastroflow
-      POSTGRES_PASSWORD: gastroflow_dev_password
-
-    ports:
-      - "5433:5432"
-
-    volumes:
-      - gastroflow_postgres_data:/var/lib/postgresql/data
-
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U gastroflow -d gastroflow"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-volumes:
-  gastroflow_postgres_data:
-```
-
-**Wichtig:** Port 5433 wird auf Windows verwendet, weil möglicherweise bereits ein anderer PostgreSQL-Server Port 5432 belegt.
-
-Docker Desktop starten und anschließend im Hauptverzeichnis ausführen:
+Die PostgreSQL-Datenbank läuft über Docker Compose.
 
 ```powershell
 docker compose up -d
@@ -155,19 +136,13 @@ Container überprüfen:
 docker compose ps
 ```
 
-Datenbankverbindung innerhalb des Containers überprüfen:
+Datenbankverbindung überprüfen:
 
 ```powershell
 docker exec gastroflow-db pg_isready -U gastroflow -d gastroflow
-```
+---
 
-Erwartete Ausgabe:
-
-```text
-/run/postgresql:5432 - accepting connections
-```
-
-## 3.3 Symfony-Abhängigkeiten installieren
+# 4. Symfony-Backend installieren
 
 In das Backend-Verzeichnis wechseln:
 
@@ -181,15 +156,33 @@ Composer-Abhängigkeiten installieren:
 composer install
 ```
 
-## 3.6 Backend starten
+## Datenbank konfigurieren
 
-Symfony-Entwicklungsserver starten:
+Die Datei `.env.local` im Backend-Verzeichnis erstellen.
+
+`DEIN_PASSWORT` durch das lokal konfigurierte Datenbankpasswort ersetzen.
+
+## Datenbankmigrationen ausführen
+
+```powershell
+php bin/console doctrine:migrations:migrate
+```
+
+Optional den Datenbankstatus überprüfen:
+
+```powershell
+php bin/console doctrine:schema:validate
+```
+
+## Backend starten
+
+Mit Symfony CLI:
 
 ```powershell
 symfony server:start
 ```
 
-Falls die Symfony CLI nicht installiert ist:
+Alternativ ohne Symfony CLI:
 
 ```powershell
 php -S 127.0.0.1:8000 -t public
@@ -201,47 +194,32 @@ http://localhost:8000
 
 ---
 
-# 4. Waiter-Frontend installieren
+# 5. Waiter-Frontend
 
-Das Waiter-Frontend ist für Kellner und Service-Tablets vorgesehen.
+Das Waiter-Frontend wird auf Service-Tablets verwendet.
 
-Funktionen:
+Es ermöglicht Kellnern, Tische auszuwählen, Bestellungen aufzunehmen und den Status der Bestellpositionen zu verfolgen.
 
-- Restauranttische anzeigen
-- Tische auswählen
-- Bestellungen aufnehmen
-- Speisen und Getränke auswählen
-- Bestellungen absenden
+## Funktionen
+
+- Dashboard mit Tisch- und Bestellübersicht
+- Grafische Tischübersicht
+- Auswahl von Restauranttischen
+- Produkt- und Kategorieübersicht
+- Aufnahme von Speisen und Getränken
+- Warenkorb und Mengenverwaltung
+- Bestellungen an das Backend senden
+- Offene Bestellungen anzeigen
 - Bestellstatus verfolgen
+- Automatische Aktualisierung der Bestellübersicht
 
-## 4.1 Vue-Projekt erstellen
+## Installation
 
-Ein neues PowerShell-Terminal öffnen.
-
-In das Verzeichnis wechseln:
-
-```powershell
-cd frontend-waiter
-```
-
-Vue-Projekt erstellen:
+In einem neuen PowerShell-Terminal:
 
 ```powershell
-npm create vue@latest .
+cd C:\projects\gastroFlow\frontend-waiter
 ```
-
-Empfohlene Einstellungen:
-
-| Option | Auswahl |
-|---|---|
-| TypeScript | Yes |
-| JSX | No |
-| Vue Router | Yes |
-| Pinia | Yes |
-| Vitest | Optional |
-| End-to-End Testing | Optional |
-| ESLint | Yes |
-| Prettier | Yes |
 
 Abhängigkeiten installieren:
 
@@ -249,91 +227,69 @@ Abhängigkeiten installieren:
 npm install
 ```
 
-## 4.2 Tailwind CSS 4 installieren
+## Entwicklung starten
 
 ```powershell
-npm install tailwindcss @tailwindcss/vite
-```
-
-Die Datei `vite.config.ts` öffnen und folgendermaßen konfigurieren:
-
-```typescript
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
-import tailwindcss from '@tailwindcss/vite'
-
-export default defineConfig({
-  plugins: [
-    vue(),
-    tailwindcss(),
-  ],
-})
-```
-
-In der zentralen CSS-Datei, beispielsweise `src/assets/main.css`, folgenden Inhalt einfügen:
-
-```css
-@import "tailwindcss";
-```
-
-In `src/main.ts` sicherstellen, dass die CSS-Datei importiert wird:
-
-```typescript
-import './assets/main.css'
-```
-
-## 4.3 Waiter-Frontend starten
-
-```powershell
-npm run dev -- --host 0.0.0.0
+npm run dev
 ```
 
 Frontend-Adresse:
 
 http://localhost:5173
 
+## Produktionsbuild
+
+```powershell
+npm run build
+```
+
 ---
 
-# 5. Station-Frontend installieren
+# 6. Station-Frontend (KDS)
 
-Das Station-Frontend wird für die Monitore in Küche, Bar und Grill verwendet.
+Das Station-Frontend ist für die Küchen-, Bar- und weiteren Stationsmonitore vorgesehen.
 
-Funktionen:
+KDS steht für Kitchen Display System.
 
-- Eingehende Bestellungen anzeigen
-- Bestellpositionen nach Station filtern
-- Bestellungen bearbeiten
-- Bestellpositionen als fertig markieren
-- Statusänderungen in Echtzeit empfangen
+Jeder Monitor zeigt ausschließlich die Bestellpositionen seiner zugeordneten Station an.
 
-## 5.1 Vue-Projekt erstellen
+## Geplante Funktionen
 
-Ein neues PowerShell-Terminal öffnen.
+- Bestellungen automatisch nach Station filtern
+- Neue Bestellpositionen anzeigen
+- Bestellpositionen in Zubereitung setzen
+- Fertige Bestellpositionen markieren
+- Tisch- und Bestellinformationen anzeigen
+- Statusänderungen an das Backend übertragen
+- Statusänderungen an die Waiter-App übermitteln
+- Echtzeitaktualisierung über Mercure
 
-In das Verzeichnis wechseln:
+## Monitor-Aufbau
 
-```powershell
-cd frontend-station
-```
+Jeder Stationsmonitor besitzt drei Bereiche:
 
-Vue-Projekt erstellen:
-
-```powershell
-npm create vue@latest .
-```
-
-Empfohlene Einstellungen:
-
-| Option | Auswahl |
+| Bereich | Beschreibung |
 |---|---|
-| TypeScript | Yes |
-| JSX | No |
-| Vue Router | Yes |
-| Pinia | Yes |
-| Vitest | Optional |
-| End-to-End Testing | Optional |
-| ESLint | Yes |
-| Prettier | Yes |
+| Neu | Neu eingegangene Bestellpositionen |
+| Zubereitung | Aktuell in Bearbeitung |
+| Fertig | Fertiggestellte Bestellpositionen |
+
+Die Stationen werden dynamisch über das Backend geladen. Die Zuordnung erfolgt anhand der Station, die einem Produkt in der Datenbank zugewiesen ist.
+
+Beispiele:
+
+- Pizza → Küche
+- Cheeseburger → Küche
+- Cola → Bar
+- Wasser → Bar
+
+## Installation
+
+In einem neuen PowerShell-Terminal:
+
+```powershell
+cd C:\projects\gastroFlow\frontend-station
+```
 
 Abhängigkeiten installieren:
 
@@ -341,119 +297,42 @@ Abhängigkeiten installieren:
 npm install
 ```
 
-## 5.2 Tailwind CSS 4 installieren
+## Entwicklung starten
 
 ```powershell
-npm install tailwindcss @tailwindcss/vite
-```
-
-Die Datei `vite.config.ts` konfigurieren:
-
-```typescript
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
-import tailwindcss from '@tailwindcss/vite'
-
-export default defineConfig({
-  plugins: [
-    vue(),
-    tailwindcss(),
-  ],
-
-  server: {
-    port: 5174,
-  },
-})
-```
-
-In der zentralen CSS-Datei:
-
-```css
-@import "tailwindcss";
-```
-
-In `src/main.ts` den CSS-Import sicherstellen:
-
-```typescript
-import './assets/main.css'
-```
-
-## 5.3 Station-Frontend starten
-
-```powershell
-npm run dev -- --host 0.0.0.0
+npm run dev
 ```
 
 Frontend-Adresse:
 
 http://localhost:5174
 
----
-
-# 6. Alle Dienste starten
-
-Für die Entwicklung werden vier Dienste benötigt.
-
-| Dienst | Port | Adresse |
-|---|---:|---|
-| PostgreSQL | 5433 | 127.0.0.1:5433 |
-| Symfony Backend | 8000 | http://localhost:8000 |
-| Waiter Frontend | 5173 | http://localhost:5173 |
-| Station Frontend | 5174 | http://localhost:5174 |
-
-Die Dienste werden jeweils in einem eigenen Terminal gestartet.
-
-### PostgreSQL
-
-Im Hauptverzeichnis:
+## Produktionsbuild
 
 ```powershell
-docker compose up -d
-```
-
-### Symfony
-
-Im Backend-Verzeichnis:
-
-```powershell
-php -S 127.0.0.1:8000 -t public
-```
-
-### Waiter
-
-Im Ordner `frontend-waiter`:
-
-```powershell
-npm run dev
-```
-
-### Station
-
-Im Ordner `frontend-station`:
-
-```powershell
-npm run dev
+npm run build
 ```
 
 ---
 
 # 7. Datenbankstruktur
 
-Geplante Datenbank-Entities:
+Das Backend verwendet Doctrine ORM und PostgreSQL.
 
 | Entity | Beschreibung |
 |---|---|
 | User | Mitarbeiter und Administratoren |
-| Station | Küche, Bar, Grill |
+| ApiToken | API-Authentifizierung |
+| Station | Küche, Bar und weitere Stationen |
 | RestaurantTable | Restauranttische |
-| Category | Speisekarten-Kategorien |
-| Dish | Speisen und Getränke |
-| Order | Bestellungen |
+| Category | Produktkategorien |
+| Product | Speisen und Getränke |
+| Order | Restaurantbestellungen |
 | OrderItem | Einzelne Bestellpositionen |
 
-## Bestellablauf
+## Bestellstruktur
 
-Eine Bestellung kann mehrere Positionen enthalten.
+Eine Bestellung kann mehrere unterschiedliche Produkte enthalten.
 
 Beispiel:
 
@@ -474,35 +353,95 @@ Tisch 5
 
 Jede Bestellposition besitzt einen eigenen Status.
 
-Mögliche Status:
+| Status | Bedeutung |
+|---|---|
+| pending | Neu eingegangen |
+| preparing | In Zubereitung |
+| ready | Fertig |
+| served | Serviert |
+| cancelled | Storniert |
 
-- pending
-- preparing
-- ready
-- served
-- cancelled
-
-Dadurch können Küche, Bar und Grill unabhängig voneinander arbeiten.
-
----
-
-# 8. Echtzeit-Kommunikation mit Mercure
-
-Für die Kommunikation zwischen Backend, Waiter-Frontend und Station-Frontend wird Symfony Mercure verwendet.
-
-Geplante Funktionen:
-
-- Neue Bestellungen werden automatisch an die zuständige Station übertragen.
-- Die Küche sieht nur ihre eigenen Bestellpositionen.
-- Die Bar sieht nur Getränke.
-- Der Grill sieht nur Grillgerichte.
-- Statusänderungen werden in Echtzeit an das Waiter-Frontend übertragen.
-
-Die Mercure-Integration wird im weiteren Projektverlauf eingerichtet.
+Dadurch können mehrere Stationen unabhängig voneinander an derselben Bestellung arbeiten.
 
 ---
 
-# 9. Geplante fiskaly-Integration
+# 8. REST API
+
+Die Vue-Frontends kommunizieren mit dem Symfony-Backend über eine REST API.
+
+## Produkt- und Kategorieverwaltung
+
+| Methode | Endpoint | Beschreibung |
+|---|---|---|
+| GET | `/api/products` | Verfügbare Produkte |
+| GET | `/api/categories` | Aktive Kategorien |
+
+## Tisch- und Bestellverwaltung
+
+| Methode | Endpoint | Beschreibung |
+|---|---|---|
+| GET | `/api/tables` | Restauranttische abrufen |
+| GET | `/api/tables/{tableNumber}/orders` | Offene Bestellungen eines Tisches |
+| POST | `/api/tables/{tableNumber}/add-items` | Produkte zur Bestellung hinzufügen |
+
+## Stationsverwaltung
+
+| Methode | Endpoint | Beschreibung |
+|---|---|---|
+| GET | `/api/stations/{stationId}/orders` | Bestellpositionen einer Station |
+| PATCH | `/api/stations/{stationId}/items/{itemId}/start` | Zubereitung starten |
+| PATCH | `/api/stations/{stationId}/items/{itemId}/ready` | Bestellposition als fertig markieren |
+
+Geschützte API-Endpunkte verwenden Bearer-Token-Authentifizierung.
+
+Die Mitarbeiterkonten werden über die Administration verwaltet.
+
+---
+
+# 9. Echtzeit-Kommunikation mit Mercure
+
+Für die zukünftige Echtzeitkommunikation zwischen Backend, Waiter-Frontend und Station-Frontend ist Symfony Mercure vorgesehen.
+
+## Ablauf
+
+1. Der Kellner sendet eine Bestellung.
+2. Symfony speichert die Bestellung und ihre Positionen in PostgreSQL.
+3. Das Backend ordnet die Positionen den jeweiligen Stationen zu.
+4. Mercure informiert die entsprechenden Stationsmonitore über neue Bestellungen.
+5. Die Station aktualisiert den Status einer Bestellposition.
+6. Symfony speichert die Statusänderung.
+7. Mercure übermittelt die Statusänderung an das Waiter-Frontend.
+
+---
+
+# 10. Projektbereiche
+
+## Administration (Symfony / Twig)
+
+Die Administration dient zur Verwaltung des Restaurants.
+
+- Dashboard
+- Mitarbeiterverwaltung
+- Produktverwaltung
+- Kategorienverwaltung
+- Tischverwaltung
+- Stationsverwaltung
+- Bestellhistorie und Bestellübersicht
+- Monitorverwaltung
+- Einstellungen
+- Fiskaly / TSE
+
+## Waiter-Frontend (Vue)
+
+Die tägliche Bestellaufnahme und Tischverwaltung für den Service.
+
+## Station-Frontend (Vue)
+
+Die Bearbeitung und Statusverwaltung von Bestellpositionen durch Küche, Bar und weitere Stationen.
+
+---
+
+# 11. Geplante fiskaly-Integration
 
 Für die spätere gesetzeskonforme Kassenintegration ist fiskaly vorgesehen.
 
@@ -524,7 +463,7 @@ Die Integration wird erst umgesetzt, wenn die grundlegende Bestell- und Kassenlo
 
 ---
 
-# 10. Git und sensible Dateien
+# 12. Git und sensible Dateien
 
 Folgende Dateien und Ordner dürfen nicht ins Repository hochgeladen werden:
 
@@ -541,38 +480,35 @@ Folgende Dateien und Ordner dürfen nicht ins Repository hochgeladen werden:
 /frontend-station/dist/
 ```
 
-Keine echten Produktionspasswörter oder API-Schlüssel in das Git-Repository hochladen.
-
-Für den Produktivbetrieb müssen Zugangsdaten über sichere Umgebungsvariablen bereitgestellt werden.
+Keine echten Produktionspasswörter, API-Schlüssel oder Zugangstoken in das Git-Repository hochladen.
 
 ---
 
-### Vue
+# 13. Entwicklungsbefehle
+
+## Symfony
+
+```powershell
+composer install
+php bin/console doctrine:migrations:migrate
+php bin/console lint:container
+php bin/console doctrine:schema:validate
+php bin/phpunit
+```
+
+## Vue – Waiter und Station
 
 ```powershell
 npm install
-```
-
-```powershell
 npm run dev
-```
-
-```powershell
 npm run build
+npm run type-check
 ```
 
-### Docker
+## Docker
 
 ```powershell
 docker compose up -d
-```
-
-```powershell
+docker compose ps
 docker compose down
 ```
-
-```powershell
-docker compose ps
-```
-
-**Achtung:** `docker compose down -v` löscht zusätzlich die Datenbank-Volumes und damit die darin gespeicherten Daten. Diesen Befehl nicht verwenden, wenn die Daten erhalten bleiben sollen.
