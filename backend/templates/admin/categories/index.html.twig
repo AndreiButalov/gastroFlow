@@ -2,17 +2,11 @@
 
 {% block title %}Kategorien{% endblock %}
 
-{% block stylesheets %}
-    <link rel="stylesheet" href="{{ asset('css/pages/categories.css') }}">
-{% endblock %}
-
 {% block body %}
-<div class="categories-page">
+<div class="page">
 
     {% for message in app.flashes('success') %}
-        <div class="category-success-message">
-            {{ message }}
-        </div>
+        <div class="alert-success">{{ message }}</div>
     {% endfor %}
 
     <div class="page-header">
@@ -21,48 +15,33 @@
             <h1>Kategorien</h1>
             <p>Verwalte die Kategorien deiner Produkte.</p>
         </div>
-
         <a href="{{ path('admin_categories_new') }}" class="primary-button">+ Neue Kategorie</a>
     </div>
-
-    <div class="category-stats">
+    <div class="stats-grid">
         <div class="stat-card">
             <span class="stat-label">Kategorien gesamt</span>
             <strong>{{ totalCount }}</strong>
         </div>
-
         <div class="stat-card">
             <span class="stat-label">Aktiv</span>
-            <strong>{{ activeCount }}</strong>
+            <strong class="stat-active">{{ activeCount }}</strong>
         </div>
-
         <div class="stat-card">
             <span class="stat-label">Inaktiv</span>
-            <strong>{{ inactiveCount }}</strong>
+            <strong class="stat-inactive">{{ inactiveCount }}</strong>
         </div>
     </div>
-
-    <div class="category-content-card">
-        <div class="category-toolbar">
+    <div class="table-section">
+        <div class="table-header">
             <div>
                 <h2>Alle Kategorien</h2>
                 <p>Übersicht und Verwaltung deiner Produktkategorien.</p>
             </div>
-
-            <div class="category-search">
-                <span>⌕</span>
-                <input
-                    type="search"
-                    id="categorySearch"
-                    placeholder="Kategorie suchen..."
-                    autocomplete="off"
-                >
-            </div>
+            <input type="search" id="categorySearch" class="search-input" placeholder="Kategorie suchen..." autocomplete="off">
         </div>
-
         {% if categories is not empty %}
-            <div class="category-table-wrapper">
-                <table class="category-table">
+            <div class="table-wrapper">
+                <table>
                     <thead>
                         <tr>
                             <th>Kategorie</th>
@@ -70,65 +49,36 @@
                             <th>Sortierung</th>
                             <th>Produkte</th>
                             <th>Status</th>
-                            <th>Aktionen</th>
+                            <th class="col-actions">Aktionen</th>
                         </tr>
                     </thead>
-
-                    <tbody id="categoryTableBody">
+                    <tbody>
                         {% for category in categories %}
                             <tr class="category-row">
                                 <td>
-                                    <div class="category-name">
+                                    <div class="name-cell">
                                         <strong>{{ category.name }}</strong>
                                         <span>ID: {{ category.id }}</span>
                                     </div>
                                 </td>
-
                                 <td>
-                                    <span class="category-description">
-                                        {{ category.description ?: 'Keine Beschreibung' }}
-                                    </span>
+                                    <span class="cell-description">{{ category.description ?: 'Keine Beschreibung' }}</span>
                                 </td>
-
                                 <td>{{ category.sortOrder }}</td>
-
-                                <td>
-                                    <span class="category-product-count">
-                                        {{ category.products|length }}
-                                    </span>
-                                </td>
-
+                                <td><span class="count-badge">{{ category.products|length }}</span></td>
                                 <td>
                                     {% if category.isActive %}
-                                        <span class="category-status active">Aktiv</span>
+                                        <span class="status active"><span></span> Aktiv</span>
                                     {% else %}
-                                        <span class="category-status inactive">Inaktiv</span>
+                                        <span class="status inactive"><span></span> Inaktiv</span>
                                     {% endif %}
                                 </td>
-
-                                <td>
-                                    <div class="category-actions">
-                                        <a
-                                            href="{{ path('admin_categories_edit', {id: category.id}) }}"
-                                            class="category-action-button"
-                                        >
-                                            Bearbeiten
-                                        </a>
-
-                                        <form
-                                            method="post"
-                                            action="{{ path('admin_categories_toggle_status', {id: category.id}) }}"
-                                        >
-                                            <input
-                                                type="hidden"
-                                                name="_token"
-                                                value="{{ csrf_token('toggle_category_' ~ category.id) }}"
-                                            >
-
-                                            <button
-                                                type="submit"
-                                                class="category-action-button {{ category.isActive ? 'action-danger' : 'action-success' }}"
-                                            >
+                                <td class="col-actions">
+                                    <div class="action-buttons">
+                                        <a href="{{ path('admin_categories_edit', {id: category.id}) }}" class="action-button">Bearbeiten</a>
+                                        <form method="post" action="{{ path('admin_categories_toggle_status', {id: category.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('toggle_category_' ~ category.id) }}">
+                                            <button type="submit" class="action-button {{ category.isActive ? 'action-danger' : 'action-success' }}">
                                                 {{ category.isActive ? 'Deaktivieren' : 'Aktivieren' }}
                                             </button>
                                         </form>
@@ -139,22 +89,17 @@
                     </tbody>
                 </table>
             </div>
-
-            <div class="category-empty-search" id="categoryEmptySearch" hidden>
-                Keine passende Kategorie gefunden.
-            </div>
-
+            <div class="empty-search" id="categoryEmptySearch" hidden>Keine passende Kategorie gefunden.</div>
         {% else %}
-            <div class="category-empty-state">
-                <div class="category-empty-icon">▤</div>
+            <div class="empty-state">
+                <div class="empty-icon">▤</div>
                 <h3>Noch keine Kategorien vorhanden</h3>
                 <p>Lege deine erste Kategorie an, um Produkte besser zu organisieren.</p>
-                <a href="{{ path('admin_categories_new') }}" class="btn btn-primary">Kategorie erstellen</a>
+                <a href="{{ path('admin_categories_new') }}" class="primary-button">Kategorie erstellen</a>
             </div>
         {% endif %}
     </div>
 </div>
-
 <script>
     const categorySearch = document.getElementById('categorySearch');
     const categoryRows = document.querySelectorAll('.category-row');
@@ -167,9 +112,7 @@
 
             categoryRows.forEach(row => {
                 const matches = row.textContent.toLowerCase().includes(searchTerm);
-
                 row.style.display = matches ? '' : 'none';
-
                 if (matches) {
                     visibleCount++;
                 }
