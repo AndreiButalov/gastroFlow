@@ -1,18 +1,12 @@
 {% extends 'admin/layout.html.twig' %}
 
-{% block stylesheets %}
-    <link rel="stylesheet" href="{{ asset('css/pages/products.css') }}">
-{% endblock %}
-
 {% block title %}Produkte{% endblock %}
 
 {% block body %}
-<div class="products-page">
+<div class="page">
 
     {% for message in app.flashes('success') %}
-        <div class="product-success-message">
-            {{ message }}
-        </div>
+        <div class="alert-success">{{ message }}</div>
     {% endfor %}
 
     <div class="page-header">
@@ -24,47 +18,39 @@
         <a href="{{ path('admin_products_new') }}" class="primary-button">+ Neues Produkt</a>
     </div>
 
-    <div class="product-stats">
-        <div class="product-stat-card">
-            <span>Gesamte Produkte</span>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-label">Gesamte Produkte</span>
             <strong>{{ totalCount }}</strong>
         </div>
-
-        <div class="product-stat-card">
-            <span>Aktiv</span>
-            <strong>{{ activeCount }}</strong>
+        <div class="stat-card">
+            <span class="stat-label">Aktiv</span>
+            <strong class="stat-active">{{ activeCount }}</strong>
         </div>
-
-        <div class="product-stat-card">
-            <span>Deaktiviert</span>
-            <strong>{{ inactiveCount }}</strong>
+        <div class="stat-card">
+            <span class="stat-label">Deaktiviert</span>
+            <strong class="stat-inactive">{{ inactiveCount }}</strong>
         </div>
     </div>
 
-    <div class="product-content-card">
-        <div class="product-toolbar">
+    <div class="table-section">
+        <div class="table-header">
             <div>
                 <h2>Alle Produkte</h2>
                 <p>Übersicht deiner angelegten Produkte</p>
             </div>
-
-            <input
-                type="search"
-                id="product-search"
-                class="product-search"
-                placeholder="Produkt suchen..."
-            >
+            <input type="search" id="product-search" class="search-input" placeholder="Produkt suchen...">
         </div>
 
         {% if products is empty %}
-            <div class="product-empty-state">
+            <div class="empty-state">
                 <h3>Noch keine Produkte vorhanden</h3>
                 <p>Lege dein erstes Produkt an, um loszulegen.</p>
                 <a href="{{ path('admin_products_new') }}" class="primary-button">Produkt anlegen</a>
             </div>
         {% else %}
-            <div class="product-table-wrapper">
-                <table class="product-table" id="product-table">
+            <div class="table-wrapper">
+                <table id="product-table">
                     <thead>
                         <tr>
                             <th>Produkt</th>
@@ -72,49 +58,34 @@
                             <th>Station</th>
                             <th>Preis</th>
                             <th>Status</th>
-                            <th>Aktionen</th>
+                            <th class="col-actions">Aktionen</th>
                         </tr>
                     </thead>
-
                     <tbody>
                         {% for product in products %}
                             <tr>
                                 <td>
-                                    <div class="product-name-cell">
+                                    <div class="name-cell">
                                         <strong>{{ product.name }}</strong>
                                         {% if product.description %}
-                                            <small>{{ product.description }}</small>
+                                            <span class="cell-description">{{ product.description }}</span>
                                         {% endif %}
                                     </div>
                                 </td>
                                 <td>{{ product.category.name }}</td>
+                                <td><span class="role-badge">{{ product.station.name }}</span></td>
+                                <td><strong>{{ product.price|number_format(2, ',', '.') }} €</strong></td>
                                 <td>
-                                    <span class="product-station-badge">
-                                        {{ product.station.name }}
+                                    <span class="status {{ product.isAvailable ? 'active' : 'inactive' }}">
+                                        <span></span> {{ product.isAvailable ? 'Aktiv' : 'Deaktiviert' }}
                                     </span>
                                 </td>
-                                <td class="product-price">{{ product.price|number_format(2, ',', '.') }} €</td>
-                                <td>
-                                    <span class="product-status {{ product.isAvailable ? 'status-active' : 'status-inactive' }}">
-                                        {{ product.isAvailable ? 'Aktiv' : 'Deaktiviert' }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <div class="product-actions">
-                                        <a href="{{ path('admin_products_edit', {id: product.id}) }}"class="product-action-button">Bearbeiten</a>
-                                        <form
-                                            method="post"
-                                            action="{{ path('admin_products_toggle_status', {id: product.id}) }}"
-                                        >
-                                            <input
-                                                type="hidden"
-                                                name="_token"
-                                                value="{{ csrf_token('toggle_product_' ~ product.id) }}"
-                                            >
-                                            <button
-                                                type="submit"
-                                                class="product-action-button {{ product.isAvailable ? 'action-danger' : 'action-success' }}"
-                                            >
+                                <td class="col-actions">
+                                    <div class="action-buttons">
+                                        <a href="{{ path('admin_products_edit', {id: product.id}) }}" class="action-button">Bearbeiten</a>
+                                        <form method="post" action="{{ path('admin_products_toggle_status', {id: product.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('toggle_product_' ~ product.id) }}">
+                                            <button type="submit" class="action-button {{ product.isAvailable ? 'action-danger' : 'action-success' }}">
                                                 {{ product.isAvailable ? 'Deaktivieren' : 'Aktivieren' }}
                                             </button>
                                         </form>
@@ -142,9 +113,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const searchTerm = this.value.toLowerCase().trim();
 
         rows.forEach(function (row) {
-            row.style.display = row.textContent.toLowerCase().includes(searchTerm)
-                ? ''
-                : 'none';
+            row.style.display = row.textContent.toLowerCase().includes(searchTerm) ? '' : 'none';
         });
     });
 });
