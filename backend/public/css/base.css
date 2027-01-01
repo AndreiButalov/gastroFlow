@@ -113,11 +113,4 @@ body,
     background: #111a2e;
 }
 
-/* Admin content */
-.admin-content,
-.employees-page,
-.employee-table-wrapper {
-    scrollbar-width: thin !important;
-    scrollbar-color: #51458d #111a2e !important;
-}
 
