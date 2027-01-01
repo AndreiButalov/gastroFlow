@@ -2,12 +2,8 @@
 
 {% block title %}Station bearbeiten{% endblock %}
 
-{% block stylesheets %}
-    <link rel="stylesheet" href="{{ asset('css/pages/stations.css') }}">
-{% endblock %}
-
 {% block body %}
-<div class="stations-page">
+<div class="page">
 
     <div class="page-header">
         <div>
@@ -15,98 +11,53 @@
             <h1>Station bearbeiten</h1>
             <p>Bearbeite die Einstellungen von {{ station.name }}.</p>
         </div>
-
-        <a href="{{ path('admin_stations') }}" class="btn btn-secondary">
-            ← Zurück
-        </a>
+        <a href="{{ path('admin_stations') }}" class="secondary-button">← Zurück</a>
     </div>
 
-    {% if errors is not empty %}
-        <div class="station-error-message">
-            {% for error in errors %}
-                <p>{{ error }}</p>
-            {% endfor %}
+    <div class="form-card">
+        <div class="form-heading">
+            <h2>Stationsinformationen</h2>
+            <p>Ändere den Namen, den technischen Code oder den Status.</p>
         </div>
-    {% endif %}
 
-    <div class="station-form-card">
-
-        <div class="station-form-header">
-            <div class="station-form-icon">▦</div>
-            <div>
-                <h2>Stationsinformationen</h2>
-                <p>Ändere den Namen, den technischen Code oder den Status.</p>
+        {% if errors is not empty %}
+            <div class="form-errors">
+                {% for error in errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
             </div>
-        </div>
+        {% endif %}
 
-        <form method="post" class="station-form">
+        <form method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token('edit_station_' ~ station.id) }}">
 
-            <input
-                type="hidden"
-                name="_token"
-                value="{{ csrf_token('edit_station_' ~ station.id) }}"
-            >
-
-            <div class="station-form-grid">
-
-                <div class="station-form-field">
+            <div class="form-grid">
+                <div class="form-group">
                     <label for="name">Stationsname *</label>
-                    <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        value="{{ formData.name }}"
-                        placeholder="z. B. Küche"
-                        maxlength="100"
-                        required
-                    >
+                    <input type="text" id="name" name="name" value="{{ formData.name }}" placeholder="z. B. Küche" maxlength="100" required>
                     <small>Der Name wird in der Admin-Oberfläche angezeigt.</small>
                 </div>
-
-                <div class="station-form-field">
+                <div class="form-group">
                     <label for="code">Stationscode *</label>
-                    <input
-                        type="text"
-                        id="code"
-                        name="code"
-                        value="{{ formData.code }}"
-                        placeholder="z. B. kitchen"
-                        maxlength="50"
-                        pattern="[a-z0-9_-]+"
-                        required
-                    >
+                    <input type="text" id="code" name="code" value="{{ formData.code }}" placeholder="z. B. kitchen" maxlength="50" pattern="[a-z0-9_-]+" required>
                     <small>Technischer Code für die Zuordnung und Identifikation.</small>
                 </div>
-
+                <div class="form-group form-full">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="isActive" value="1" {% if formData.isActive %}checked{% endif %}>
+                        <span>
+                            <strong>Station aktivieren</strong>
+                            <small>Aktive Stationen können für neue Produkte verwendet werden.</small>
+                        </span>
+                    </label>
+                </div>
             </div>
 
-            <div class="station-form-checkbox">
-                <label>
-                    <input
-                        type="checkbox"
-                        name="isActive"
-                        value="1"
-                        {% if formData.isActive %}checked{% endif %}
-                    >
-                    <span>
-                        <strong>Station aktivieren</strong>
-                        <small>Aktive Stationen können für neue Produkte verwendet werden.</small>
-                    </span>
-                </label>
+            <div class="form-actions">
+                <a href="{{ path('admin_stations') }}" class="secondary-button">Abbrechen</a>
+                <button type="submit" class="primary-button">Änderungen speichern</button>
             </div>
-
-            <div class="station-form-actions">
-                <a href="{{ path('admin_stations') }}" class="btn btn-secondary">
-                    Abbrechen
-                </a>
-
-                <button type="submit" class="btn btn-primary">
-                    Änderungen speichern
-                </button>
-            </div>
-
         </form>
-
     </div>
 </div>
 {% endblock %}

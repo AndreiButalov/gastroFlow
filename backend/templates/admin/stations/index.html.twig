@@ -2,15 +2,11 @@
 
 {% block title %}Stationen{% endblock %}
 
-{% block stylesheets %}
-    <link rel="stylesheet" href="{{ asset('css/pages/stations.css') }}">
-{% endblock %}
-
 {% block body %}
-<div class="stations-page">
+<div class="page">
 
     {% for message in app.flashes('success') %}
-        <div class="station-success-message">{{ message }}</div>
+        <div class="alert-success">{{ message }}</div>
     {% endfor %}
 
     <div class="page-header">
@@ -19,126 +15,79 @@
             <h1>Stationen</h1>
             <p>Verwalte die Stationen für Küche, Bar und weitere Arbeitsbereiche.</p>
         </div>
-
-        <a href="{{ path('admin_stations_new') }}" class="btn btn-primary">
-            + Neue Station
-        </a>
+        <a href="{{ path('admin_stations_new') }}" class="primary-button">+ Neue Station</a>
     </div>
 
-    <div class="station-stats">
-        <div class="station-stat-card">
-            <span>Alle Stationen</span>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-label">Alle Stationen</span>
             <strong>{{ totalCount }}</strong>
         </div>
-
-        <div class="station-stat-card">
-            <span>Aktiv</span>
-            <strong class="stat-success">{{ activeCount }}</strong>
+        <div class="stat-card">
+            <span class="stat-label">Aktiv</span>
+            <strong class="stat-active">{{ activeCount }}</strong>
         </div>
-
-        <div class="station-stat-card">
-            <span>Inaktiv</span>
-            <strong class="stat-muted">{{ inactiveCount }}</strong>
+        <div class="stat-card">
+            <span class="stat-label">Inaktiv</span>
+            <strong class="stat-inactive">{{ inactiveCount }}</strong>
         </div>
     </div>
 
-    <div class="station-content-card">
-
-        <div class="station-toolbar">
+    <div class="table-section">
+        <div class="table-header">
             <div>
                 <h2>Alle Stationen</h2>
                 <p>Übersicht deiner angelegten Stationen</p>
             </div>
-
-            <input
-                type="search"
-                id="station-search"
-                class="station-search"
-                placeholder="Station suchen..."
-            >
+            <input type="search" id="station-search" class="search-input" placeholder="Station suchen...">
         </div>
 
         {% if stations is empty %}
-
-            <div class="station-empty-state">
+            <div class="empty-state">
                 <h3>Noch keine Stationen vorhanden</h3>
                 <p>Erstelle deine erste Station, zum Beispiel Küche oder Bar.</p>
-
-                <a href="{{ path('admin_stations_new') }}" class="btn btn-primary">
-                    Station anlegen
-                </a>
+                <a href="{{ path('admin_stations_new') }}" class="primary-button">Station anlegen</a>
             </div>
-
         {% else %}
-
-            <div class="station-table-wrapper">
-                <table class="station-table" id="station-table">
+            <div class="table-wrapper">
+                <table id="station-table">
                     <thead>
                         <tr>
                             <th>Station</th>
                             <th>Code</th>
                             <th>Bestellpositionen</th>
                             <th>Status</th>
-                            <th>Aktionen</th>
+                            <th class="col-actions">Aktionen</th>
                         </tr>
                     </thead>
-
                     <tbody>
                         {% for station in stations %}
                             <tr>
                                 <td>
-                                    <div class="station-name-cell">
+                                    <div class="name-cell">
                                         <strong>{{ station.name }}</strong>
                                     </div>
                                 </td>
-
+                                <td><span class="role-badge">{{ station.code }}</span></td>
+                                <td><strong>{{ station.orderItems|length }}</strong></td>
                                 <td>
-                                    <span class="station-code-badge">
-                                        {{ station.code }}
+                                    <span class="status {{ station.isActive ? 'active' : 'inactive' }}">
+                                        <span></span> {{ station.isActive ? 'Aktiv' : 'Deaktiviert' }}
                                     </span>
                                 </td>
-
-                                <td>
-                                    <span class="station-order-count">
-                                        {{ station.orderItems|length }}
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <span class="station-status {{ station.isActive ? 'status-active' : 'status-inactive' }}">
-                                        {{ station.isActive ? 'Aktiv' : 'Deaktiviert' }}
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <div class="station-actions">
-
-                                        <a
-                                            href="{{ path('admin_stations_edit', {id: station.id}) }}"
-                                            class="station-action-button"
-                                        >
-                                            Bearbeiten
-                                        </a>
-
+                                <td class="col-actions">
+                                    <div class="action-buttons">
+                                        <a href="{{ path('admin_stations_edit', {id: station.id}) }}" class="action-button">Bearbeiten</a>
                                         <form
                                             method="post"
                                             action="{{ path('admin_stations_toggle_status', {id: station.id}) }}"
                                             onsubmit="return confirm('Möchtest du diese Station wirklich {{ station.isActive ? 'deaktivieren' : 'aktivieren' }}?');"
                                         >
-                                            <input
-                                                type="hidden"
-                                                name="_token"
-                                                value="{{ csrf_token('toggle_station_' ~ station.id) }}"
-                                            >
-
-                                            <button
-                                                type="submit"
-                                                class="station-action-button {{ station.isActive ? 'action-danger' : 'action-success' }}"
-                                            >
+                                            <input type="hidden" name="_token" value="{{ csrf_token('toggle_station_' ~ station.id) }}">
+                                            <button type="submit" class="action-button {{ station.isActive ? 'action-danger' : 'action-success' }}">
                                                 {{ station.isActive ? 'Deaktivieren' : 'Aktivieren' }}
                                             </button>
                                         </form>
-
                                     </div>
                                 </td>
                             </tr>
@@ -146,9 +95,7 @@
                     </tbody>
                 </table>
             </div>
-
         {% endif %}
-
     </div>
 </div>
 
@@ -165,9 +112,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const searchValue = this.value.toLowerCase().trim();
 
         table.querySelectorAll('tbody tr').forEach(function (row) {
-            row.style.display = row.textContent.toLowerCase().includes(searchValue)
-                ? ''
-                : 'none';
+            row.style.display = row.textContent.toLowerCase().includes(searchValue) ? '' : 'none';
         });
     });
 });
