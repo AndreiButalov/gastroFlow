@@ -1,24 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import {
-  ArrowLeft,
-  Minus,
-  Plus,
-  ShoppingCart,
-  Send,
-  RefreshCw,
-  Search,
-  Utensils,
-  Trash2,
-} from '@lucide/vue'
-
-import api, {
-  getTables,
-  getTableOrders,
-  type RestaurantTable,
-  type RestaurantOrder,
-} from '@/services/api'
+import { ArrowLeft, Minus, Plus, ShoppingCart, Send, RefreshCw, Search, Utensils, Trash2, } from '@lucide/vue'
+import api, { getTables, getTableOrders, type RestaurantTable, type RestaurantOrder, } from '@/services/api'
 
 interface Product {
   id: number
@@ -65,18 +49,15 @@ interface CategoriesResponse {
 
 const route = useRoute()
 const router = useRouter()
-
 const table = ref<RestaurantTable | null>(null)
 const orders = ref<RestaurantOrder[]>([])
 const products = ref<Product[]>([])
 const categories = ref<Category[]>([])
 const cart = ref<CartItem[]>([])
-
 const loading = ref(true)
 const sending = ref(false)
 const errorMessage = ref('')
 const successMessage = ref('')
-
 const selectedCategoryId = ref<number | null>(null)
 const searchQuery = ref('')
 
@@ -276,8 +257,6 @@ onMounted(loadData)
 
 <template>
   <main class="min-h-screen w-full bg-[#0b1020] p-4 pb-10 text-slate-100 sm:p-6">
-
-    <!-- HEADER -->
     <header class="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#29334d] pb-5">
       <div class="flex items-center gap-4">
         <button
@@ -287,7 +266,6 @@ onMounted(loadData)
         >
           <ArrowLeft :size="20" />
         </button>
-
         <div>
           <h1 class="text-xl font-bold text-white">
             Gastro<span class="text-violet-400">Flow</span>
@@ -295,14 +273,11 @@ onMounted(loadData)
           <p class="text-xs text-slate-500">Bestellaufnahme</p>
         </div>
       </div>
-
       <div
         v-if="table"
         class="rounded-xl border border-violet-400/30 bg-violet-500/10 px-5 py-3"
       >
-        <p class="text-[10px] font-bold uppercase tracking-wider text-violet-300">
-          Aktueller Tisch
-        </p>
+        <p class="text-[10px] font-bold uppercase tracking-wider text-violet-300">Aktueller Tisch</p>
         <p class="text-xl font-bold text-white">
           Tisch {{ table.tableNumber }}
           <span class="ml-1 text-xs font-normal text-slate-400">
@@ -311,22 +286,17 @@ onMounted(loadData)
         </p>
       </div>
     </header>
-
-    <!-- LOADING -->
     <div
       v-if="loading"
       class="rounded-2xl border border-[#29334d] bg-[#151d33] p-12 text-center text-slate-400"
     >
       Bestellübersicht wird geladen ...
     </div>
-
-    <!-- ERROR -->
     <div
       v-else-if="errorMessage && !table"
       class="rounded-2xl border border-red-500/30 bg-red-500/10 p-8 text-center"
     >
       <p class="text-red-300">{{ errorMessage }}</p>
-
       <button
         type="button"
         class="mt-4 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-500"
@@ -335,10 +305,7 @@ onMounted(loadData)
         Erneut versuchen
       </button>
     </div>
-
     <template v-else-if="table">
-
-      <!-- MESSAGES -->
       <div
         v-if="successMessage"
         class="mb-5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3 text-sm text-emerald-300"
@@ -352,23 +319,13 @@ onMounted(loadData)
       >
         {{ errorMessage }}
       </div>
-
-      <!-- MAIN LAYOUT -->
       <div class="grid min-w-0 grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-
-        <!-- PRODUCTS -->
         <section class="min-w-0">
-
           <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-400">
-                Speisekarte
-              </p>
-              <h2 class="mt-1 text-2xl font-bold text-white">
-                Produkte auswählen
-              </h2>
+              <p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-400">Speisekarte</p>
+              <h2 class="mt-1 text-2xl font-bold text-white">Produkte auswählen</h2>
             </div>
-
             <button
               type="button"
               class="flex items-center gap-2 rounded-xl border border-[#35405c] bg-[#151d33] px-4 py-2.5 text-sm text-slate-300 transition hover:border-violet-400 hover:text-white"
@@ -378,8 +335,6 @@ onMounted(loadData)
               Aktualisieren
             </button>
           </div>
-
-          <!-- SEARCH -->
           <div class="relative mb-5">
             <Search
               :size="18"
@@ -392,8 +347,6 @@ onMounted(loadData)
               class="w-full rounded-xl border border-[#35405c] bg-[#151d33] py-3 pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-violet-400"
             />
           </div>
-
-          <!-- CATEGORIES -->
           <div class="mb-6 flex gap-2 overflow-x-auto pb-2">
             <button
               type="button"
@@ -423,8 +376,6 @@ onMounted(loadData)
               {{ category.name }}
             </button>
           </div>
-
-          <!-- PRODUCT GRID -->
           <div
             v-if="filteredProducts.length > 0"
             class="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3"
@@ -466,7 +417,6 @@ onMounted(loadData)
               </div>
             </button>
           </div>
-
           <div
             v-else
             class="rounded-2xl border border-[#29334d] bg-[#151d33] p-10 text-center text-sm text-slate-500"
@@ -475,16 +425,12 @@ onMounted(loadData)
           </div>
 
         </section>
-
-        <!-- CART -->
         <aside class="min-w-0 rounded-2xl border border-[#29334d] bg-[#151d33] xl:sticky xl:top-5">
-
           <div class="flex items-center justify-between border-b border-[#29334d] p-5">
             <div class="flex items-center gap-3">
               <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10 text-violet-300">
                 <ShoppingCart :size="20" />
               </div>
-
               <div>
                 <h2 class="font-bold text-white">Warenkorb</h2>
                 <p class="text-xs text-slate-500">
@@ -492,13 +438,10 @@ onMounted(loadData)
                 </p>
               </div>
             </div>
-
             <span class="rounded-full bg-violet-500/15 px-3 py-1 text-xs font-bold text-violet-300">
               {{ cart.reduce((total, item) => total + item.quantity, 0) }}
             </span>
           </div>
-
-          <!-- EMPTY CART -->
           <div
             v-if="cart.length === 0"
             class="px-5 py-10 text-center"
@@ -507,15 +450,9 @@ onMounted(loadData)
               :size="34"
               class="mx-auto text-slate-600"
             />
-            <p class="mt-4 font-medium text-slate-300">
-              Warenkorb ist leer
-            </p>
-            <p class="mt-1 text-xs text-slate-500">
-              Wähle Produkte aus der Speisekarte.
-            </p>
+            <p class="mt-4 font-medium text-slate-300">Warenkorb ist leer</p>
+            <p class="mt-1 text-xs text-slate-500">Wähle Produkte aus der Speisekarte.</p>
           </div>
-
-          <!-- CART ITEMS -->
           <div v-else class="max-h-[440px] space-y-4 overflow-y-auto p-5">
             <div
               v-for="item in cart"
@@ -524,14 +461,9 @@ onMounted(loadData)
             >
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                  <h3 class="font-semibold text-white">
-                    {{ item.product.name }}
-                  </h3>
-                  <p class="mt-1 text-sm text-emerald-300">
-                    {{ formatPrice(item.product.price) }}
-                  </p>
+                  <h3 class="font-semibold text-white">{{ item.product.name }}</h3>
+                  <p class="mt-1 text-sm text-emerald-300">{{ formatPrice(item.product.price) }}</p>
                 </div>
-
                 <button
                   type="button"
                   class="text-slate-500 transition hover:text-red-400"
@@ -541,7 +473,6 @@ onMounted(loadData)
                   <Trash2 :size="17" />
                 </button>
               </div>
-
               <div class="mt-3 flex items-center justify-between">
                 <div class="flex items-center gap-3">
                   <button
@@ -551,11 +482,9 @@ onMounted(loadData)
                   >
                     <Minus :size="14" />
                   </button>
-
                   <span class="min-w-5 text-center text-sm font-bold text-white">
                     {{ item.quantity }}
                   </span>
-
                   <button
                     type="button"
                     class="flex h-8 w-8 items-center justify-center rounded-lg border border-[#35405c] text-slate-300 hover:bg-[#26324d]"
@@ -564,12 +493,10 @@ onMounted(loadData)
                     <Plus :size="14" />
                   </button>
                 </div>
-
                 <strong class="text-sm text-white">
                   {{ formatPrice(Number(item.product.price) * item.quantity) }}
                 </strong>
               </div>
-
               <input
                 v-model="item.note"
                 type="text"
@@ -578,8 +505,6 @@ onMounted(loadData)
               />
             </div>
           </div>
-
-          <!-- TOTAL AND SEND -->
           <div class="border-t border-[#29334d] p-5">
             <div class="mb-4 flex items-center justify-between">
               <span class="text-sm text-slate-400">Zwischensumme</span>
@@ -587,7 +512,6 @@ onMounted(loadData)
                 {{ formatPrice(cartTotal) }}
               </strong>
             </div>
-
             <button
               type="button"
               class="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40"
@@ -599,30 +523,18 @@ onMounted(loadData)
             </button>
           </div>
         </aside>
-
       </div>
-
-      <!-- EXISTING ORDERS -->
       <section class="mt-8 rounded-2xl border border-[#29334d] bg-[#151d33]">
-
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#29334d] p-5">
           <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-violet-400">
-              Bestellverlauf
-            </p>
-            <h2 class="mt-1 text-xl font-bold text-white">
-              Offene Bestellungen
-            </h2>
+            <p class="text-xs font-bold uppercase tracking-wider text-violet-400">Bestellverlauf</p>
+            <h2 class="mt-1 text-xl font-bold text-white">Offene Bestellungen</h2>
           </div>
-
           <div class="text-right">
             <p class="text-xs text-slate-500">Gesamtbetrag</p>
-            <strong class="text-lg text-white">
-              {{ formatPrice(openOrderTotal) }}
-            </strong>
+            <strong class="text-lg text-white">{{ formatPrice(openOrderTotal) }}</strong>
           </div>
         </div>
-
         <div
           v-if="orders.length === 0"
           class="p-8 text-center"
@@ -632,7 +544,6 @@ onMounted(loadData)
             Für diesen Tisch gibt es noch keine offenen Bestellungen.
           </p>
         </div>
-
         <div v-else class="space-y-5 p-5">
           <article
             v-for="order in orders"
@@ -641,14 +552,9 @@ onMounted(loadData)
           >
             <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 class="font-bold text-white">
-                  Bestellung {{ order.orderNumber }}
-                </h3>
-                <p class="mt-1 text-xs text-slate-500">
-                  {{ formatDate(order.createdAt) }} Uhr
-                </p>
+                <h3 class="font-bold text-white">Bestellung {{ order.orderNumber }}</h3>
+                <p class="mt-1 text-xs text-slate-500">{{ formatDate(order.createdAt) }} Uhr</p>
               </div>
-
               <span
                 class="rounded-full border px-3 py-1 text-xs font-semibold"
                 :class="statusClass(order.status)"
@@ -656,7 +562,6 @@ onMounted(loadData)
                 {{ statusLabel(order.status) }}
               </span>
             </div>
-
             <div class="space-y-3">
               <div
                 v-for="item in order.items"
@@ -664,21 +569,11 @@ onMounted(loadData)
                 class="flex flex-wrap items-center justify-between gap-3 border-t border-[#29334d] pt-3"
               >
                 <div class="min-w-0">
-                  <p class="text-sm font-medium text-white">
-                    {{ item.quantity }} × {{ item.productName }}
-                  </p>
-
-                  <p class="mt-1 text-xs text-slate-500">
-                    {{ item.station.name ?? 'Keine Station' }}
-                    <span v-if="item.note"> · {{ item.note }}</span>
-                  </p>
+                  <p class="text-sm font-medium text-white">{{ item.quantity }} × {{ item.productName }}</p>
+                  <p class="mt-1 text-xs text-slate-500">{{ item.station.name ?? 'Keine Station' }}<span v-if="item.note"> · {{ item.note }}</span></p>
                 </div>
-
                 <div class="text-right">
-                  <p class="text-sm font-semibold text-white">
-                    {{ formatPrice(Number(item.unitPrice) * item.quantity) }}
-                  </p>
-
+                  <p class="text-sm font-semibold text-white">{{ formatPrice(Number(item.unitPrice) * item.quantity) }}</p>
                   <span
                     class="text-[11px]"
                     :class="

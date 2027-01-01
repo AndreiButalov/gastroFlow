@@ -5,24 +5,23 @@ import AppNavbar from '@/components/AppNavbar.vue'
 import AppSidebar from '@/components/AppSidebar.vue'
 
 const route = useRoute()
-
 const sidebarCollapsed = ref(false)
-
 const showLayout = computed(() => route.meta.requiresAuth === true)
 
 watch(
   () => route.fullPath,
   () => {
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    const content = document.querySelector('.main-content')
+    content?.scrollTo({ top: 0, behavior: 'instant' })
   },
 )
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#0b1020]">
+  <div class="h-screen overflow-hidden bg-[#0b1020]">
     <AppNavbar v-if="showLayout" />
 
-    <div class="min-h-[calc(100vh-76px)]">
+    <div >
       <AppSidebar
         v-if="showLayout"
         :collapsed="sidebarCollapsed"
@@ -30,7 +29,7 @@ watch(
       />
 
       <main
-        class="min-h-[calc(100vh-76px)] min-w-0 transition-[margin-right] duration-300"
+        class="main-content h-[calc(100vh-76px)] min-w-0 overflow-x-hidden overflow-y-auto transition-[margin-right] duration-300"
         :class="
           showLayout
             ? sidebarCollapsed

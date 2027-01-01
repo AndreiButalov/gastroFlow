@@ -40,3 +40,35 @@ body {
   height: auto;
   overflow: visible;
 }
+/* =========================================
+   CUSTOM SCROLLBAR
+========================================= */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #6856c8 #111a2e;
+}
+
+/* Chrome, Edge, Safari */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #111a2e;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #6856c8;
+  border-radius: 20px;
+  border: 2px solid #111a2e;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8b78ed;
+}
+
+::-webkit-scrollbar-corner {
+  background: #111a2e;
+}
