@@ -1,17 +1,11 @@
 {% extends 'admin/layout.html.twig' %}
 
-{% block stylesheets %}
-    <link rel="stylesheet" href="{{ asset('css/pages/employees.css') }}">
-{% endblock %}
-
 {% block title %}Mitarbeiter{% endblock %}
 
 {% block body %}
-<div class="employees-page">
+<div class="page">
     {% for message in app.flashes('success') %}
-    <div class="employee-success-message">
-        {{ message }}
-    </div>
+        <div class="alert-success">{{ message }}</div>
     {% endfor %}
 
     <div class="page-header">
@@ -23,50 +17,45 @@
         <a href="{{ path('admin_employees_new') }}" class="primary-button"><span>+</span>Mitarbeiter hinzufügen</a>
     </div>
 
-    <section class="employee-stats">
-        <article class="employee-stat-card">
-            <span class="employee-stat-label">Gesamt</span>
+    <section class="stats-grid">
+        <article class="stat-card">
+            <span class="stat-label">Gesamt</span>
             <strong>{{ totalCount }}</strong>
-            <span class="employee-stat-description">Mitarbeiterkonten</span>
+            <span class="stat-description">Mitarbeiterkonten</span>
         </article>
 
-        <article class="employee-stat-card">
-            <span class="employee-stat-label">Aktiv</span>
+        <article class="stat-card">
+            <span class="stat-label">Aktiv</span>
             <strong class="stat-active">{{ activeCount }}</strong>
-            <span class="employee-stat-description">Aktive Konten</span>
+            <span class="stat-description">Aktive Konten</span>
         </article>
 
-        <article class="employee-stat-card">
-            <span class="employee-stat-label">Inaktiv</span>
+        <article class="stat-card">
+            <span class="stat-label">Inaktiv</span>
             <strong class="stat-inactive">{{ inactiveCount }}</strong>
-            <span class="employee-stat-description">Deaktivierte Konten</span>
+            <span class="stat-description">Deaktivierte Konten</span>
         </article>
     </section>
 
-    <section class="employee-table-section">
-        <div class="employee-table-header">
+    <section class="table-section">
+        <div class="table-header">
             <div>
                 <h2>Alle Mitarbeiter</h2>
                 <p>Übersicht aller registrierten Benutzerkonten.</p>
             </div>
 
-            <input
-                type="search"
-                id="employeeSearch"
-                class="employee-search"
-                placeholder="Mitarbeiter suchen..."
-            >
+            <input type="search" id="employeeSearch" class="search-input" placeholder="Mitarbeiter suchen...">
         </div>
 
-        <div class="employee-table-wrapper">
-            <table class="employee-table">
+        <div class="table-wrapper">
+            <table>
                 <thead>
                     <tr>
                         <th>Mitarbeiter</th>
                         <th>E-Mail</th>
                         <th>Rolle</th>
                         <th>Status</th>
-                        <th>Aktionen</th>
+                        <th class="col-actions">Aktionen</th>
                     </tr>
                 </thead>
 
@@ -74,20 +63,18 @@
                     {% for employee in employees %}
                         <tr class="employee-row">
                             <td>
-                                <div class="employee-name">
-                                    <div class="employee-avatar">
+                                <div class="user-cell">
+                                    <div class="avatar">
                                         {{ employee.firstName|first|upper }}{{ employee.lastName|first|upper }}
                                     </div>
-                                    <strong>
-                                        {{ employee.firstName }} {{ employee.lastName }}
-                                    </strong>
+                                    <strong>{{ employee.firstName }} {{ employee.lastName }}</strong>
                                 </div>
                             </td>
 
                             <td>{{ employee.email }}</td>
 
                             <td>
-                                <div class="employee-roles">
+                                <div class="badge-list">
                                     {% for role in employee.roles %}
                                         {% if role != 'ROLE_USER' %}
                                             <span class="role-badge">
@@ -112,33 +99,18 @@
 
                             <td>
                                 {% if employee.isActive %}
-                                    <span class="employee-status active">
-                                        <span></span> Aktiv
-                                    </span>
+                                    <span class="status active"><span></span> Aktiv</span>
                                 {% else %}
-                                    <span class="employee-status inactive">
-                                        <span></span> Inaktiv
-                                    </span>
+                                    <span class="status inactive"><span></span> Inaktiv</span>
                                 {% endif %}
                             </td>
 
-                            <td>
-                                <div class="employee-actions">
-                                    <a href="{{ path('admin_employees_edit', {id: employee.id}) }}" class="employee-action-button">Bearbeiten</a>
-                                    <form
-                                        method="post"
-                                        action="{{ path('admin_employees_toggle_status', {id: employee.id}) }}"
-                                    >
-                                        <input
-                                            type="hidden"
-                                            name="_token"
-                                            value="{{ csrf_token('toggle_employee_' ~ employee.id) }}"
-                                        >
-
-                                        <button
-                                            type="submit"
-                                            class="employee-action-button {{ employee.isActive ? 'action-danger' : 'action-success' }}"
-                                        >
+                            <td class="col-actions">
+                                <div class="action-buttons">
+                                    <a href="{{ path('admin_employees_edit', {id: employee.id}) }}" class="action-button">Bearbeiten</a>
+                                    <form method="post" action="{{ path('admin_employees_toggle_status', {id: employee.id}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('toggle_employee_' ~ employee.id) }}">
+                                        <button type="submit" class="action-button {{ employee.isActive ? 'action-danger' : 'action-success' }}">
                                             {{ employee.isActive ? 'Deaktivieren' : 'Aktivieren' }}
                                         </button>
                                     </form>
@@ -147,9 +119,7 @@
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="5" class="employee-empty">
-                                Noch keine Mitarbeiter vorhanden.
-                            </td>
+                            <td colspan="5" class="table-empty">Noch keine Mitarbeiter vorhanden.</td>
                         </tr>
                     {% endfor %}
                 </tbody>
