@@ -43,7 +43,6 @@
     font-size: 14px;
     line-height: 1.5;
 }
-
 /* =========================================
    BUTTONS
 ========================================= */
@@ -148,7 +147,6 @@
     flex: 0 0 auto;
     margin: 0;
 }
-
 /* =========================================
    FORMS
 ========================================= */
@@ -253,7 +251,6 @@
     padding-top: 22px;
     border-top: 1px solid var(--color-border);
 }
-
 /* =========================================
    MESSAGES
 ========================================= */
@@ -280,7 +277,6 @@
 }
 
 .form-errors p { margin: 4px 0; }
-
 /* =========================================
    STAT CARDS
 ========================================= */
@@ -319,7 +315,6 @@
     color: var(--color-text-subtle);
     font-size: 11px;
 }
-
 /* =========================================
    TABLES
 ========================================= */
@@ -392,7 +387,6 @@ table td.table-empty {
     color: #75829c;
     text-align: center;
 }
-
 /* =========================================
    USER, BADGES, STATUS
 ========================================= */
@@ -461,7 +455,6 @@ table td.table-empty {
 
 .status.inactive { color: var(--color-danger); }
 .status.inactive > span { background: var(--color-danger-dot); }
-
 /* =========================================
    RESPONSIVE
 ========================================= */
@@ -525,7 +518,6 @@ table td.table-empty {
     .stat-card { gap: 5px; }
     .stat-card strong { font-size: 20px; }
 }
-
 /* =========================================
    TEXTAREA AND CHECKBOX
 ========================================= */
@@ -564,7 +556,6 @@ table td.table-empty {
     font-size: 14px;
     font-weight: 600;
 }
-
 /* =========================================
    TABLE EXTRAS
 ========================================= */
@@ -606,7 +597,6 @@ table td.table-empty {
     color: #c4b5fd;
     font-weight: 600;
 }
-
 /* =========================================
    EMPTY STATE WITH ACTION
 ========================================= */
@@ -650,3 +640,5 @@ table td.table-empty {
     color: #c4b5fd;
     font-size: 25px;
 }
+
+.page > * { flex-shrink: 0; }

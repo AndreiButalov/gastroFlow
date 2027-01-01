@@ -3,14 +3,15 @@
 {% block title %}Tische{% endblock %}
 
 {% block stylesheets %}
+    {{ parent() }}
     <link rel="stylesheet" href="{{ asset('css/pages/tables.css') }}">
 {% endblock %}
 
 {% block body %}
-<div class="tables-page">
+<div class="page">
 
     {% for message in app.flashes('success') %}
-        <div class="table-success-message">{{ message }}</div>
+        <div class="alert-success">{{ message }}</div>
     {% endfor %}
 
     <div class="page-header">
@@ -22,44 +23,37 @@
         <a href="{{ path('admin_tables_new') }}" class="primary-button">+ Neuer Tisch</a>
     </div>
 
-    <div class="table-stats">
+    <div class="stats-grid">
         <div class="stat-card">
             <span class="stat-label">Alle Tische</span>
             <strong>{{ totalCount }}</strong>
         </div>
         <div class="stat-card">
             <span class="stat-label">Aktiv</span>
-            <strong class="stat-success">{{ activeCount }}</strong>
+            <strong class="stat-active">{{ activeCount }}</strong>
         </div>
         <div class="stat-card">
             <span class="stat-label">Inaktiv</span>
-            <strong class="stat-muted">{{ inactiveCount }}</strong>
+            <strong class="stat-inactive">{{ inactiveCount }}</strong>
         </div>
     </div>
 
-    <div class="table-content-card">
-        <div class="table-toolbar">
-            <div>
-                <h2>Gastraum</h2>
-                <p>Räumliche Übersicht deiner Restauranttische</p>
+    {% if tables is not empty %}
+        <div class="table-section">
+            <div class="table-header">
+                <div>
+                    <h2>Gastraum</h2>
+                    <p>Räumliche Übersicht deiner Restauranttische</p>
+                </div>
+                <div class="floorplan-toolbar">
+                    <button type="button" class="secondary-button" id="arrangeTablesButton">
+                        <span>↔</span> Tische anordnen
+                    </button>
+                    <button type="button" class="primary-button" id="savePositionsButton" hidden>Speichern</button>
+                    <button type="button" class="secondary-button" id="cancelPositionsButton" hidden>Abbrechen</button>
+                </div>
             </div>
 
-            <div class="floorplan-toolbar">
-                <button type="button" class="btn btn-secondary" id="arrangeTablesButton">
-                    <span>↔</span> Tische anordnen
-                </button>
-
-                <button type="button" class="btn btn-primary" id="savePositionsButton" hidden>
-                    Speichern
-                </button>
-
-                <button type="button" class="btn btn-secondary" id="cancelPositionsButton" hidden>
-                    Abbrechen
-                </button>
-            </div>
-        </div>
-
-        {% if tables is not empty %}
             <div class="floorplan-legend">
                 <span><i class="legend-dot legend-active"></i> Aktiv</span>
                 <span><i class="legend-dot legend-inactive"></i> Inaktiv</span>
@@ -68,9 +62,7 @@
 
             <div class="floorplan-wrapper">
                 <div class="floorplan-room" id="floorplanRoom">
-                    <div class="floorplan-room-label">
-                        <span>GASTRAUM</span>
-                    </div>
+                    <div class="floorplan-room-label"><span>GASTRAUM</span></div>
 
                     {% for table in tables %}
                         <div
@@ -84,99 +76,59 @@
                             <span class="floorplan-table-icon">▦</span>
                             <strong>{{ table.tableNumber }}</strong>
                             <small>{{ table.seats }} Plätze</small>
-                            <a
-                                class="floorplan-table-edit"
-                                href="{{ path('admin_tables_edit', {id: table.id}) }}"
-                                title="Tisch bearbeiten"
-                            >✎</a>
+                            <a class="floorplan-table-edit" href="{{ path('admin_tables_edit', {id: table.id}) }}" title="Tisch bearbeiten">✎</a>
                         </div>
                     {% endfor %}
                 </div>
             </div>
 
             <div class="floorplan-save-message" id="floorplanMessage" role="status"></div>
-
-            <div class="table-content-card">
-        <div class="table-toolbar">
-            <div>
-                <h2>Alle Tische</h2>
-                <p>Übersicht und Verwaltung deiner Tische</p>
-            </div>
-            <div class="table-search">
-                <span>⌕</span>
-                <input
-                    type="search"
-                    id="tableSearch"
-                    placeholder="Tisch suchen..."
-                    autocomplete="off"
-                >
-            </div>
         </div>
-        {% if tables is not empty %}
-            <div class="table-responsive">
-                <table class="admin-table" id="tablesTable">
+
+        <div class="table-section">
+            <div class="table-header">
+                <div>
+                    <h2>Alle Tische</h2>
+                    <p>Übersicht und Verwaltung deiner Tische</p>
+                </div>
+                <input type="search" id="tableSearch" class="search-input" placeholder="Tisch suchen..." autocomplete="off">
+            </div>
+
+            <div class="table-wrapper">
+                <table id="tablesTable">
                     <thead>
                         <tr>
-                            <th>TISCH</th>
-                            <th>SITZPLÄTZE</th>
-                            <th>STATUS</th>
-                            <th>AKTIONEN</th>
+                            <th>Tisch</th>
+                            <th>Sitzplätze</th>
+                            <th>Status</th>
+                            <th class="col-actions">Aktionen</th>
                         </tr>
                     </thead>
-
                     <tbody>
                         {% for table in tables %}
                             <tr>
                                 <td>
-                                    <div class="table-name">
-                                        <span class="table-icon">▦</span>
+                                    <div class="user-cell">
+                                        <span class="avatar">▦</span>
                                         <strong>Tisch {{ table.tableNumber }}</strong>
                                     </div>
                                 </td>
+                                <td>{{ table.seats }} {{ table.seats == 1 ? 'Sitzplatz' : 'Sitzplätze' }}</td>
                                 <td>
-                                    <span class="table-seats">
-                                        <span>♙</span>
-                                        {{ table.seats }}
-                                        {{ table.seats == 1 ? 'Sitzplatz' : 'Sitzplätze' }}
+                                    <span class="status {{ table.isActive ? 'active' : 'inactive' }}">
+                                        <span></span> {{ table.isActive ? 'Aktiv' : 'Inaktiv' }}
                                     </span>
                                 </td>
-                                <td>
-                                    {% if table.isActive %}
-                                        <span class="table-status status-active">
-                                            <span></span>
-                                            Aktiv
-                                        </span>
-                                    {% else %}
-                                        <span class="table-status status-inactive">
-                                            <span></span>
-                                            Inaktiv
-                                        </span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    <div class="table-actions">
-                                        <a
-                                            href="{{ path('admin_tables_edit', {id: table.id}) }}"
-                                            class="table-action-button"
-                                        >
-                                            Bearbeiten
-                                        </a>
-
+                                <td class="col-actions">
+                                    <div class="action-buttons">
+                                        <a href="{{ path('admin_tables_edit', {id: table.id}) }}" class="action-button">Bearbeiten</a>
                                         <form
                                             method="post"
                                             action="{{ path('admin_tables_toggle_status', {id: table.id}) }}"
                                             onsubmit="return confirm('Möchtest du diesen Tisch wirklich {{ table.isActive ? 'deaktivieren' : 'aktivieren' }}?');"
                                         >
-                                            <input
-                                                type="hidden"
-                                                name="_token"
-                                                value="{{ csrf_token('toggle_restaurant_table_' ~ table.id) }}"
-                                            >
-
-                                            <button
-                                                type="submit"
-                                                class="table-action-button {{ table.isActive ? 'action-danger' : 'action-success' }}"
-                                            >
+                                            <input type="hidden" name="_token" value="{{ csrf_token('toggle_restaurant_table_' ~ table.id) }}">
+                                            <button type="submit" class="action-button {{ table.isActive ? 'action-danger' : 'action-success' }}">
                                                 {{ table.isActive ? 'Deaktivieren' : 'Aktivieren' }}
                                             </button>
                                         </form>
@@ -188,40 +140,42 @@
                 </table>
             </div>
 
-            <div class="table-no-results" id="tableNoResults" hidden>
-                Keine passenden Tische gefunden.
-            </div>
-
-        {% else %}
-            <div class="table-empty-state">
-                <div class="table-empty-icon">▦</div>
-                <h3>Noch keine Tische vorhanden</h3>
-                <p>Erstelle deinen ersten Tisch, um mit der Verwaltung zu beginnen.</p>
-
-                <a href="{{ path('admin_tables_new') }}" class="btn btn-primary">
-                    + Ersten Tisch erstellen
-                </a>
-            </div>
-        {% endif %}
-
-    </div>
-
-        {% else %}
-            <div class="table-empty-state">
-                <div class="table-empty-icon">▦</div>
+            <div class="empty-search" id="tableNoResults" hidden>Keine passenden Tische gefunden.</div>
+        </div>
+    {% else %}
+        <div class="table-section">
+            <div class="empty-state">
+                <div class="empty-icon">▦</div>
                 <h3>Noch keine Tische vorhanden</h3>
                 <p>Erstelle deinen ersten Tisch, um den Gastraum einzurichten.</p>
-                <a href="{{ path('admin_tables_new') }}" class="btn btn-primary">
-                    + Ersten Tisch erstellen
-                </a>
+                <a href="{{ path('admin_tables_new') }}" class="primary-button">+ Ersten Tisch erstellen</a>
             </div>
-        {% endif %}
-    </div>
+        </div>
+    {% endif %}
 </div>
 
 {% if tables is not empty %}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('tableSearch');
+    const rows = document.querySelectorAll('#tablesTable tbody tr');
+    const noResults = document.getElementById('tableNoResults');
+
+    searchInput.addEventListener('input', function () {
+        const term = this.value.toLowerCase().trim();
+        let visible = 0;
+
+        rows.forEach(function (row) {
+            const matches = row.textContent.toLowerCase().includes(term);
+            row.style.display = matches ? '' : 'none';
+            if (matches) {
+                visible++;
+            }
+        });
+
+        noResults.hidden = visible !== 0;
+    });
+
     const room = document.getElementById('floorplanRoom');
     const arrangeButton = document.getElementById('arrangeTablesButton');
     const saveButton = document.getElementById('savePositionsButton');
@@ -241,10 +195,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let originalPositions = {};
 
     function getPosition(element) {
-        return {
-            x: parseFloat(element.dataset.x),
-            y: parseFloat(element.dataset.y)
-        };
+        return { x: parseFloat(element.dataset.x), y: parseFloat(element.dataset.y) };
     }
 
     function setPosition(element, x, y) {
@@ -266,8 +217,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         tableElements.forEach(function (element) {
             element.classList.toggle('is-draggable', enabled);
-            element.querySelector('.floorplan-table-edit').style.display =
-                enabled ? 'none' : '';
+            element.querySelector('.floorplan-table-edit').style.display = enabled ? 'none' : '';
         });
 
         arrangeButton.hidden = enabled;
