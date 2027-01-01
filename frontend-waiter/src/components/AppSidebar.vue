@@ -25,23 +25,7 @@ const emit = defineEmits<{
     class="fixed right-0 top-0 z-40 flex h-screen flex-col border-l border-[#29334d] bg-[#111a2e] transition-[width] duration-300"
     :class="collapsed ? 'w-[76px]' : 'w-[250px]'"
   >
-    <!-- LOGO -->
-    <div class="flex h-[76px] shrink-0 items-center border-b border-[#29334d] px-5">
-      <div class="flex min-w-0 items-center gap-3">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white">
-          <ConciergeBell :size="21" />
-        </div>
-
-        <div v-if="!collapsed" class="min-w-0">
-          <h1 class="font-bold tracking-tight text-white">
-            Gastro<span class="text-violet-400">Flow</span>
-          </h1>
-          <p class="text-[10px] text-slate-500">WAITER SERVICE</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- COLLAPSE BUTTON -->
+    <div class="flex h-[76px] shrink-0 items-center border-b border-[#29334d] px-5"></div>
     <div class="flex shrink-0 justify-center border-b border-[#29334d] p-3">
       <button
         type="button"
@@ -54,16 +38,8 @@ const emit = defineEmits<{
         <span v-if="!collapsed" class="text-sm">Menü einklappen</span>
       </button>
     </div>
-
-    <!-- NAVIGATION -->
     <nav class="flex-1 space-y-2 overflow-y-auto p-3">
-      <p
-        v-if="!collapsed"
-        class="mb-3 px-3 pt-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500"
-      >
-        Service
-      </p>
-
+      <p v-if="!collapsed" class="mb-3 px-3 pt-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Service</p>
       <RouterLink
         to="/tables"
         class="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition"
@@ -113,17 +89,12 @@ const emit = defineEmits<{
         <span v-if="!collapsed" class="text-[9px] uppercase tracking-wide">Später</span>
       </div>
     </nav>
-
-    <!-- FOOTER -->
     <div class="shrink-0 border-t border-[#29334d] p-3">
       <div
         class="flex items-center gap-3 rounded-xl bg-[#1a2540] p-3"
         :class="collapsed ? 'justify-center' : ''"
       >
-        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-500/20 text-sm font-bold text-violet-300">
-          W
-        </div>
-
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-500/20 text-sm font-bold text-violet-300">W</div>
         <div v-if="!collapsed" class="min-w-0">
           <p class="text-xs font-semibold text-slate-200">Service</p>
           <p class="text-[10px] text-slate-500">Mitarbeiterbereich</p>
